@@ -5,6 +5,7 @@ description = "System-dynamics modelling and simulation engine configured with Y
 readme = "README.md"
 requires-python = ">=3.13"
 license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]
 dependencies = [
     "lark>=1.2",
     "matplotlib>=3.10",

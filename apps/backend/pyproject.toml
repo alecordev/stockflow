@@ -5,6 +5,7 @@ description = "REST API for Stockflow models and background simulations"
 readme = "README.md"
 requires-python = ">=3.13"
 license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]
 dependencies = [
     "fastapi>=0.128",
     "pydantic-settings>=2.8",

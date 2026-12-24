@@ -18,6 +18,7 @@ ENV NODE_ENV=production \
     PORT=3000 \
     BACKEND_URL=http://localhost:8000
 COPY --from=build --chown=node:node /app/.next/standalone ./
+COPY LICENSE NOTICE THIRD_PARTY_NOTICES.md ./
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \

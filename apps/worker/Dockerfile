@@ -24,6 +24,7 @@ FROM python:3.13-slim-trixie
 RUN useradd --system --uid 10001 --create-home stockflow \
     && install -d -o stockflow -g stockflow /data /cache
 COPY --from=build /app/.venv /app/.venv
+COPY LICENSE NOTICE THIRD_PARTY_NOTICES.md /app/
 ENV PATH=/app/.venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     MPLCONFIGDIR=/tmp/matplotlib \

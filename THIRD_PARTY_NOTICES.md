@@ -33,4 +33,5 @@ Your models, data and results are yours: the licence of Stockflow does not exten
 
 A container image distributes everything inside it, including the operating system packages. Whoever publishes images
 must include the licences of their contents, among them the LGPL for libvips and
-the GPL for Pandoc, with its offer of source code. This project publishes no images.
+the GPL for Pandoc, with its offer of source code. This project publishes no images. The Dockerfiles
+copy the licence and the notices of Stockflow to `/app`; the rest is up to the publisher.

@@ -80,6 +80,8 @@ exported pages contain code of Stockflow that they must be able to pass on. Apac
 - *Rejected:* AGPL-3.0. It would keep hosted changes open, but many organisations avoid it, and exported pages would have
   needed an exception.
 - Contributions come under the same licence, without a separate agreement.
+- Every package and image carries `LICENSE`, `NOTICE` and `THIRD_PARTY_NOTICES.md`. Python packages accept only licence
+  files in their own folder, so these are copies: edit those in the root and copy them. A test compares them.
 
 ### D30. Examples have their own numbers or name their source
 

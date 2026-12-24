@@ -5,6 +5,7 @@ description = "Storage, execution and queue of Stockflow runs, shared by the API
 readme = "README.md"
 requires-python = ">=3.13"
 license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]
 dependencies = [
     "celery[redis]>=5.6",
     "pydantic-settings>=2.8",

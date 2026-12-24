@@ -5,6 +5,7 @@ description = "Celery worker that executes Stockflow runs"
 readme = "README.md"
 requires-python = ">=3.13"
 license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]
 dependencies = ["stockflow-jobs"]
 
 [project.scripts]

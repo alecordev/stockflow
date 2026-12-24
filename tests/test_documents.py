@@ -50,3 +50,9 @@ def test_links_between_documents_lead_somewhere() -> None:
         if "://" not in target and not (document.parent / target).exists()
     ]
     assert not broken
+
+
+@pytest.mark.parametrize("name", ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"])
+def test_every_package_carries_the_licence(name: str) -> None:
+    folders = ["packages/engine", "packages/jobs", "apps/backend", "apps/worker", "apps/frontend"]
+    assert [f for f in folders if read(f"{f}/{name}") != read(name)] == []
