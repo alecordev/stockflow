@@ -25,7 +25,8 @@ cd apps/frontend && npm ci && npm run dev       # `npm run mock` gives an API wi
 1. Read the parts of the [engineering guide](AGENTS.md) that concern it: where things go, the rules, and lessons learned.
 2. Add a test that fails without your change. Numbers are tested against a formula or a hand calculation.
 3. Change the documentation in the same pull request, and add a line to the [changelog](CHANGELOG.md).
-4. Run the checks listed under [Commands](AGENTS.md#commands). The same ones run on every pull request.
+4. Run the checks listed under [Commands](AGENTS.md#commands). Nothing runs on GitHub: say in the
+   pull request which ones you ran.
 5. In the pull request say what changes, why, and what you did not check.
 
 Tools that write code are fine. You answer for what you submit, as if you had written every line.

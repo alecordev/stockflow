@@ -67,7 +67,7 @@ process compiles for 30 to 36 s instead of about 10 s.
 | D24 | A run or model shown in a story cannot be deleted (409) | A story must not lose its figures silently. The database enforces it |
 | D25 | A story uses the model text stored with its run | Later changes of the model do not change a published story |
 | D26 | Standalone pages contain the model as JavaScript and call no server | They can be sent by mail and still work years later |
-| D27 | Checks run in GitHub Actions: suites, images, the whole stack, and exports in their own languages | The development machine has no Docker, Julia, R or Octave |
+| D27 | *Replaced by D36.* Checks run in GitHub Actions: suites, images, the whole stack, and exports in their own languages | The development machine has no Docker, Julia, R or Octave |
 | D28 | Agents and processes are compiled into the time loop; `stiff` uses a sparse Jacobian | Studies on such models took minutes. The random numbers stay the same as in Python, and tests compare both |
 
 ## Open source
@@ -139,6 +139,11 @@ Decided on 2026-12-24.
 - Bundled examples that a new version no longer has disappear. One with runs becomes a model of the user, because the runs are
   theirs.
 - Results stay in memory by size, not by number, and huge ones are not exported as JSON.
+
+### D36. No automation on GitHub
+
+Decided on 2026-12-24. The repository is a plain one: no workflow and no Dependabot. Both files stay in `.github/disabled`,
+which GitHub ignores. The cost: whoever changes something runs the checks, and nobody is told about new versions.
 
 ## Services
 
@@ -238,7 +243,7 @@ still true for the local mode.
 | Question | Matters when |
 |---|---|
 | Users and permissions. *Out of scope for now* | Several people use one installation, or it is reachable from outside. There is no login today |
-| Checking the Julia, R and MATLAB exports | `scripts/check_exports.py` compares them with the engine and is part of the workflow. It has only run for Python so far |
+| Checking the Julia, R and MATLAB exports | `scripts/check_exports.py` compares them with the engine. It has only run for Python so far |
 | Automatic deletion of old runs. *Out of scope for now* | The disk fills; runs are kept until somebody deletes them |
 | Separate queues for short and long runs. *Out of scope for now* | Quick simulations wait behind long optimisations in spite of more workers |
-| First run of `.github/workflows/checks.yml` | Before anybody relies on Docker: no image was built and Compose never ran on the development machine |
+| First run of the stack with Docker, see *Checks* in the [runbook](../RUNBOOK.md#checks) | Before anybody relies on Docker: no image was built and Compose never ran on the development machine |

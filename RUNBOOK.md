@@ -55,17 +55,20 @@ those marked W, with the same values:
 The frontend needs `BACKEND_URL`, read at run time. Only for the root compose file: `FRONTEND_PORT`,
 `FLOWER_PORT`, `FLOWER_BASIC_AUTH` (`user:password`), `REDIS_MAXMEMORY` (`256mb`) and `WITH_DOCUMENTS` (`1`, when building).
 
-## Automated checks
+## Checks
 
-`.github/workflows/checks.yml` runs on GitHub for every pull request and for `main`:
+Nothing runs on GitHub. Run the suites under [Commands](AGENTS.md#commands) yourself, and on a machine with Docker the whole stack:
 
-| Job | What it does |
-|---|---|
-| `python`, `frontend` | Formatting, types, all test suites, build |
-| `stack` | Builds the images, starts the root Compose file with two workers, runs `scripts/smoke_test.py`, and stops every service in time |
-| `exports` | Runs exported Julia, R and MATLAB (Octave) programs and compares them with the engine |
+```sh
+docker compose up --build --detach --wait --scale worker=2
+python scripts/smoke_test.py http://localhost:3000 --queue celery --documents
+docker compose stop
+```
 
-**Until its first successful run, treat Docker as untried:** the images were never built on the development machine.
+`uv run python scripts/check_exports.py python julia r matlab` runs the exported programs where these languages are installed.
+`.github/disabled` keeps a workflow with all of this, and settings for Dependabot; GitHub ignores that folder.
+
+**Treat Docker as untried:** the images were never built on the development machine.
 
 ## Security
 
