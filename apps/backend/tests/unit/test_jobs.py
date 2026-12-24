@@ -45,6 +45,12 @@ def local(store, pools):
     return LocalRunner(store, Settings(workers=2, run_timeout_seconds=9))
 
 
+def settle(runner):
+    """Wait until the runner has dealt with everything that finished."""
+    for _ in range(3):  # dealing with one end may cause another
+        runner._reports.submit(lambda: None).result(10)
+
+
 @pytest.fixture
 def app():
     return create_autospec(Celery, instance=True)
@@ -78,6 +84,7 @@ def test_local_reports_a_process_that_died(local, pools, store):
     pools[0].submit.side_effect = lambda *_: future
     local.submit("r")
     future.set_exception(BrokenProcessPool())
+    settle(local)
     store.finish_run.assert_called_once_with("r", "failed", "Failed", "the worker process stopped")
 
 
@@ -92,11 +99,40 @@ def test_runs_that_waited_get_one_more_chance_when_a_pool_breaks(local, pools, s
     pools[0].submit.side_effect = accept
     local.submit("r")
     futures[0].set_exception(BrokenProcessPool())
+    settle(local)
     assert len(futures) == 2
     store.finish_run.assert_not_called()
     futures[1].set_exception(BrokenProcessPool())
+    settle(local)
     assert len(futures) == 2, "the run itself may be the reason"
     store.finish_run.assert_called_once_with("r", "failed", "Failed", "the worker process stopped")
+
+
+def test_processes_are_replaced_after_much_work_but_never_during_a_run(local, pools):
+    futures = []
+
+    def accept(*_):
+        futures.append(Future())
+        return futures[-1]
+
+    pools[0].submit.side_effect = accept
+    limit = jobs.RUNS_PER_PROCESS * 2
+    for number in range(limit):
+        local.submit(f"r{number}")
+    for future in futures[1:]:
+        future.set_result(None)
+    settle(local)
+    local.maintain()
+    assert len(pools) == 1, "one run is active"
+    futures[0].set_result(None)
+    settle(local)
+    local.maintain()
+    assert len(pools) == 2
+    pools[0].shutdown.assert_called_once_with(wait=False)
+    local.maintain()
+    assert len(pools) == 2, "the count begins again"
+    local.submit("next")
+    assert pools[1].submit.call_args.args[1] == "next"
 
 
 def sleeper(seconds):
@@ -121,8 +157,8 @@ def test_no_pool_is_made_and_no_run_fails_while_closing(local, pools, store):
     future = Future()
     pools[0].submit.side_effect = lambda *_: future
     local.submit("r")
+    pools[0].shutdown.side_effect = lambda **_: future.set_exception(BrokenProcessPool())
     local.close()
-    future.set_exception(BrokenProcessPool())
     store.finish_run.assert_not_called()  # `close` records them as cancelled
     with pytest.raises(QueueUnavailable):
         local.submit("late")

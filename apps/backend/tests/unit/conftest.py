@@ -6,11 +6,12 @@ import pytest
 import redis
 from fastapi.testclient import TestClient
 
-from stockflow import compile_model, loads, run_scenarios
+from stockflow import compile_model, documents, loads, run_scenarios
 from stockflow.results import from_simulations
 from stockflow_api import dependencies, main
 from stockflow_api.cache import Cache
 from stockflow_api.jobs import Runner
+from stockflow_api.limits import CLOSING
 from stockflow_api.settings import Settings
 from stockflow_jobs import Store
 
@@ -27,6 +28,14 @@ RUN = {
     "created_at": STAMP, "started_at": STAMP, "finished_at": STAMP, "duration_ms": 5,
     "source": SOURCE, "format": "yaml",
 }  # fmt: skip
+
+
+@pytest.fixture(autouse=True)
+def reopened():
+    """An application that ended in a test closed its limits for the whole process."""
+    yield
+    CLOSING.clear()
+    documents.start()
 
 
 @pytest.fixture

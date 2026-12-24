@@ -60,6 +60,7 @@ _LATEX_OPTIONS = {
 }
 _running: set[subprocess.Popen[bytes]] = set()
 _lock = threading.Lock()
+_stopped = threading.Event()
 
 
 class DocumentError(StockflowError):
@@ -160,11 +161,13 @@ def _call(command: Sequence[str], folder: Path, end: float) -> None:
     environment = {**os.environ, "openin_any": "p", "openout_any": "p"}
     log = folder / "program.log"  # a file cannot fill up and block, as a pipe can
     with log.open("wb") as sink:
-        process = subprocess.Popen(
-            command, cwd=folder, env=environment,
-            stdin=subprocess.DEVNULL, stdout=sink, stderr=subprocess.STDOUT,
-        )  # fmt: skip
-        with _lock:
+        with _lock:  # so that `stop` sees every program that starts
+            if _stopped.is_set():
+                raise DocumentError("no more reports are written: the service is stopping")
+            process = subprocess.Popen(
+                command, cwd=folder, env=environment,
+                stdin=subprocess.DEVNULL, stdout=sink, stderr=subprocess.STDOUT,
+            )  # fmt: skip
             _running.add(process)
         if sys.platform == "linux":  # holds also when nobody is left to end the program
             import resource
@@ -189,8 +192,14 @@ def _call(command: Sequence[str], folder: Path, end: float) -> None:
         raise DocumentError(f"{command[0]} could not make the report: {reason.strip()[:300]}")
 
 
+def start() -> None:
+    """Allow reports again after :func:`stop`, for a service that starts twice in one process."""
+    _stopped.clear()
+
+
 def stop() -> None:
-    """End all programs that are still running, for the shutdown of a service."""
+    """End all programs that are still running and start no more: a service shuts down."""
     with _lock:
+        _stopped.set()
         for process in _running:
             process.kill()

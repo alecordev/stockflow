@@ -309,9 +309,9 @@ def test_a_forked_process_ends_when_it_is_adopted(monkeypatch, ended):
 def test_a_busy_database_does_not_cost_a_run_its_result(store, monkeypatch):
     busy = sqlite3.OperationalError("database is locked")
     monkeypatch.setattr(execution, "_REPORT_SECONDS", 0)
-    store.report.side_effect = [busy, *[True] * 1000]
+    store.report.side_effect = busy
     store.finish_run.side_effect = [busy, busy, True]
     execution.execute("r", "data", 60)
-    assert store.report.call_count > 1
+    assert store.report.call_args.args[2] == "Saving results"
     assert store.finish_run.call_count == 3
     assert outcome(store) == ("succeeded", "Finished")

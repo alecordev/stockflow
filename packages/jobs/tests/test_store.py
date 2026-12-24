@@ -260,3 +260,20 @@ def test_programs_that_start_together_prepare_the_same_folder(tmp_path):
     finally:
         for program in programs:
             program.communicate(timeout=20)
+
+
+def test_examples_that_are_gone_are_removed_or_given_to_the_user(store):
+    for name in ("kept", "gone", "used"):
+        store.save_model({**MODEL, "id": name, "builtin": True})
+    store.add_run({**RUN, "id": "r", "model_id": "used"})
+    store.retire_examples(["kept"])
+    assert store.model("gone") is None
+    assert store.model("kept")["builtin"]
+    assert store.versions("kept") == []
+    assert not store.model("used")["builtin"], "its runs are the user's"
+    assert store.run("r")
+    assert [v["number"] for v in store.versions("used")] == [1]
+    assert store.model("m"), "models of the user stay"
+    # Should the example return, it does not overwrite what the user made of the old one.
+    store.save_model({**MODEL, "id": "used", "source": "name: tank # new", "builtin": True})
+    assert store.model("used")["source"] == MODEL["source"]

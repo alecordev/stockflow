@@ -126,6 +126,20 @@ def test_stop_ends_a_running_program(tmp_path):
     thread.join(20)
     assert failed
     assert not documents._running
+    documents.start()
+
+
+def test_no_program_starts_after_stop(tmp_path):
+    command = [sys.executable, "-c", "open('ran', 'w')"]
+    documents.stop()
+    try:
+        with pytest.raises(DocumentError, match="stopping"):
+            documents._call(command, tmp_path, time.monotonic() + 20)
+    finally:
+        documents.start()
+    assert not (tmp_path / "ran").exists()
+    documents._call(command, tmp_path, time.monotonic() + 20)
+    assert (tmp_path / "ran").exists()
 
 
 @pytest.mark.skipif("docx" not in documents.available(), reason="needs Pandoc")

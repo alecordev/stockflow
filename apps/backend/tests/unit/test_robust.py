@@ -15,7 +15,7 @@ from fastapi.testclient import TestClient
 from stockflow import dominance
 from stockflow.results import RunOutput
 from stockflow_api import dependencies, main
-from stockflow_api.limits import LIVE, SLOW, Turns
+from stockflow_api.limits import CLOSING, LIVE, SLOW, Turns
 from stockflow_api.routes import models
 from stockflow_api.routes import results as result_routes
 from stockflow_api.settings import Settings
@@ -97,6 +97,27 @@ def test_turns_refuse_what_would_wait_too_long():
     assert order == ["first", "second"]
     with turns:
         pass  # all places are free again
+
+
+def test_requests_that_wait_do_not_begin_during_a_shutdown():
+    turns, answers = Turns(1, 1), []
+
+    def ask():
+        try:
+            with turns:
+                answers.append("began")
+        except HTTPException as error:
+            answers.append(error.status_code)
+
+    with turns:
+        waiting = threading.Thread(target=ask)
+        waiting.start()
+        CLOSING.set()
+    waiting.join(10)
+    CLOSING.clear()
+    assert answers == [503]
+    ask()
+    assert answers == [503, "began"], "the place was given back"
 
 
 def test_many_slow_requests_leave_threads_for_the_others(client):

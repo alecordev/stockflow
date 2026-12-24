@@ -12,6 +12,8 @@ RUN_TASK = "stockflow.run"
 QUEUE = "stockflow"
 #: After the time limit of the run itself, which is reported properly, Celery kills the process.
 HARD_LIMIT_MARGIN = 60
+#: Then a new process takes over, which returns the memory of large runs to the system.
+RUNS_PER_PROCESS = 50
 
 
 def make_celery(
@@ -34,7 +36,7 @@ def make_celery(
         # it is executing, so a long run never blocks one that another worker could take.
         task_acks_late=True,
         worker_prefetch_multiplier=1,
-        worker_max_tasks_per_child=50,  # returns memory of large runs to the system
+        worker_max_tasks_per_child=RUNS_PER_PROCESS,
         # A run survives a lost connection to Redis: its state is in the store.
         worker_cancel_long_running_tasks_on_connection_loss=False,
         # Events for Flower.

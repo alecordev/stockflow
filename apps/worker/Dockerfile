@@ -22,16 +22,17 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 FROM python:3.13-slim-trixie
 # The same user as in the API image, because both write to the data volume.
 RUN useradd --system --uid 10001 --create-home stockflow \
-    && install -d -o stockflow -g stockflow /data
+    && install -d -o stockflow -g stockflow /data /cache
 COPY --from=build /app/.venv /app/.venv
 ENV PATH=/app/.venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     MPLCONFIGDIR=/tmp/matplotlib \
-    NUMBA_CACHE_DIR=/tmp/numba \
+    NUMBA_CACHE_DIR=/cache/numba \
     STOCKFLOW_DATA_DIR=/data
 USER stockflow
 WORKDIR /tmp
-VOLUME /data
+# /cache keeps compiled time loops, so that only the first container of an image compiles them.
+VOLUME ["/data", "/cache"]
 # The worker answers through Redis, also while it is busy with a run.
 HEALTHCHECK --interval=30s --timeout=15s --start-period=30s --retries=3 \
     CMD celery -b "$STOCKFLOW_REDIS_URL" inspect ping -t 5 -d "celery@$HOSTNAME" || exit 1

@@ -12,7 +12,7 @@ services:
       STOCKFLOW_WORKERS: ${STOCKFLOW_WORKERS:-2}
       STOCKFLOW_RUN_TIMEOUT_SECONDS: ${STOCKFLOW_RUN_TIMEOUT_SECONDS:-600}
       STOCKFLOW_THREADS: ${STOCKFLOW_THREADS:-4} # threads of one batch of simulations
-    volumes: ["data:/data"]
+    volumes: ["data:/data", "cache:/cache"]
     init: true
     read_only: true
     tmpfs: ["/tmp:mode=1777,size=1g"]
@@ -23,7 +23,7 @@ services:
     restart: unless-stopped
     logging: {driver: json-file, options: {max-size: 10m, max-file: "3"}}
 
-# Attached to the network and the data volume of the running stack (see docker-compose.yml in the root).
+# Attached to the network and the volumes of the running stack (see docker-compose.yml in the root).
 networks:
   default:
     name: stockflow_default
@@ -31,4 +31,7 @@ networks:
 volumes:
   data:
     name: stockflow_data
+    external: true
+  cache: # compiled time loops
+    name: stockflow_worker-cache
     external: true

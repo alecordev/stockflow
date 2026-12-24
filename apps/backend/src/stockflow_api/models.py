@@ -15,6 +15,7 @@ from stockflow.errors import ModelError
 from stockflow.graph import build_graph
 from stockflow.loader import SUFFIXES, dumps, loads, to_dict
 from stockflow.schema import Model
+from stockflow.simulate import override_time
 from stockflow_jobs import Store
 
 from .limits import LIVE
@@ -25,6 +26,21 @@ from .schemas import Format
 def compiled(source: str, format: Format) -> CompiledModel:
     """Parsed and checked model. Cached by content; treat the result as read-only."""
     return compile_model(loads(source, format))
+
+
+def executed(run: dict[str, Any]) -> CompiledModel:
+    """The model as a run used it, with the time settings of the run."""
+    changed = run["request"].get("time")
+    if not changed:
+        return compiled(run["source"], run["format"])
+    return _with_time(run["source"], run["format"], json.dumps(changed, sort_keys=True))
+
+
+@lru_cache(maxsize=16)
+def _with_time(source: str, format: Format, changed: str) -> CompiledModel:
+    model = compiled(source, format).source
+    time = override_time(model.time, json.loads(changed))
+    return compile_model(model.model_copy(update={"time": time}))
 
 
 def detail(row: dict[str, Any]) -> dict[str, Any]:
@@ -90,11 +106,13 @@ def _same(source: str, format: Format, wanted: Model) -> bool:
 
 
 def load_examples(store: Store, folder: Path | None) -> int:
-    """Copy the bundled examples into the store; returns how many were found."""
+    """Make the bundled examples in the store those of the folder; returns how many there are."""
     if folder is None or not folder.is_dir():
         return 0
     files = [p for p in sorted(folder.iterdir()) if p.suffix in SUFFIXES]
-    for path in files:
+    ids = {path: f"example-{path.stem}" for path in files}
+    for path, model_id in ids.items():
         source = path.read_text(encoding="utf-8")
-        store.save_model(row_for(f"example-{path.stem}", source, SUFFIXES[path.suffix], True))
+        store.save_model(row_for(model_id, source, SUFFIXES[path.suffix], True))
+    store.retire_examples(ids.values())
     return len(files)

@@ -295,6 +295,15 @@ def _finish(store: Store, run_id: str, *outcome: str) -> bool:
 def _execute(store: Store, run_id: str, timeout: float) -> None:
     began = last = time.monotonic()
 
+    def report(fraction: float, message: str) -> None:
+        try:
+            wanted = store.report(run_id, fraction, message)
+        except sqlite3.OperationalError:  # a busy database; the next report follows soon
+            log.warning("no progress stored for run %s", run_id, exc_info=True)
+            return
+        if not wanted:
+            raise Cancelled
+
     def progress(fraction: float) -> None:
         nonlocal last
         moment = time.monotonic()
@@ -302,13 +311,7 @@ def _execute(store: Store, run_id: str, timeout: float) -> None:
             raise _TimedOut(f"stopped after the limit of {timeout:g} seconds")
         if moment - last >= _REPORT_SECONDS:
             last = moment
-            try:
-                wanted = store.report(run_id, min(fraction, 1) * 0.98, "Running")
-            except sqlite3.OperationalError:  # a busy database; the next report follows soon
-                log.warning("no progress stored for run %s", run_id, exc_info=True)
-                return
-            if not wanted:
-                raise Cancelled
+            report(min(fraction, 1) * 0.98, "Running")
 
     folder = store.run_folder(run_id)
     try:
@@ -316,8 +319,7 @@ def _execute(store: Store, run_id: str, timeout: float) -> None:
         if row is None:
             return
         output = _compute(row, progress)
-        if not store.report(run_id, 0.99, "Saving results"):
-            raise Cancelled
+        report(0.99, "Saving results")
         output.save(folder)
         finished = _finish(store, run_id, "succeeded", "Finished")
         if not finished:  # deleted while saving

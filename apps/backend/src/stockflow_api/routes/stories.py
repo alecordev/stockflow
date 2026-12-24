@@ -8,14 +8,13 @@ from typing import Any
 from fastapi import APIRouter, Response
 
 from stockflow import standalone
-from stockflow.compiler import CompiledModel, compile_model
+from stockflow.compiler import CompiledModel
 from stockflow.results import RunOutput
-from stockflow.simulate import override_time
 from stockflow_jobs import Store
 from stockflow_jobs.store import Missing
 
 from ..dependencies import StoreDep, StoryDep, Theme, found, get_output
-from ..models import compiled
+from ..models import executed
 from ..responses import page
 from ..schemas import Story, StoryBody, StorySummary
 from ..stories import check_story, shown_runs
@@ -63,11 +62,8 @@ def _finished(run_id: str, store: Store) -> tuple[CompiledModel, RunOutput] | No
     run = store.run(run_id)
     if run is None or run["status"] != "succeeded":
         return None
-    model = compiled(run["source"], run["format"])
-    if changed := run["request"].get("time"):  # sliders must start from the curves of the run
-        time = override_time(model.source.time, changed)
-        model = compile_model(model.source.model_copy(update={"time": time}))
-    return model, get_output(run, store)
+    # With its time settings, because sliders must start from the curves of the run.
+    return executed(run), get_output(run, store)
 
 
 def _save_story(

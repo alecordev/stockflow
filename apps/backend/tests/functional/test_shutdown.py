@@ -77,6 +77,19 @@ def test_a_run_whose_process_dies_fails_and_the_next_one_works(lone_stack):
         assert wait(client, again["id"])["status"] == "succeeded"
 
 
+def test_runs_that_waited_survive_the_death_of_a_process(lone_stack):
+    """The pool then breaks for all, and once this blocked every run until a restart."""
+    with httpx.Client(base_url=f"{lone_stack.url}/api/v1", timeout=30) as client:
+        run = busy(lone_stack, client)
+        slow, quick = create(client, SLOW)["id"], create(client)["id"]
+        other = start(client, model_id=slow)["id"]
+        wait(client, other, until=("running",))
+        waiting = [start(client, model_id=quick)["id"] for _ in range(4)]
+        workers(lone_stack)[0].kill()
+        assert [wait(client, r)["status"] for r in (run, other)] == ["failed"] * 2
+        assert [wait(client, r)["status"] for r in waiting] == ["succeeded"] * 4
+
+
 @pytest.mark.skipif(sys.platform == "win32", reason="Celery has no process pool on Windows")
 def test_a_killed_worker_takes_its_processes_with_it(own_stack):
     own_stack.start("worker")

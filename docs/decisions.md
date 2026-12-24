@@ -120,6 +120,8 @@ Decided on 2026-12-24.
 - **Killed,** it can do nothing, so every pool process watches its parent and ends itself.
 - **A run that ignores its time limit,** for example inside compiled code, is recorded as failed and its process ends.
 - When one process dies, the pool breaks for all. The run that was executing fails; the waiting ones get one more chance.
+- **Requests that still wait for their turn** at a shutdown are refused, and no report program starts any more.
+- **Processes are replaced** after about 50 runs each, which returns memory: by Celery, or by the API while nothing runs.
 
 ### D34. Conditions on `time` are not constant within a step
 
@@ -134,6 +136,8 @@ Decided on 2026-12-24.
 - Slow requests take turns, few may wait, and the rest get 503 at once. *Why:* all requests share 40 threads.
 - The API sends waiting runs again when the queue is empty, not only at its start.
 - A stored model that a newer version refuses stays readable as text, with its problems, so that its owner can repair it.
+- Bundled examples that a new version no longer has disappear. One with runs becomes a model of the user, because the runs are
+  theirs.
 - Results stay in memory by size, not by number, and huge ones are not exported as JSON.
 
 ## Services

@@ -52,7 +52,7 @@ services:
       STOCKFLOW_MAX_UPLOAD_BYTES: ${STOCKFLOW_MAX_UPLOAD_BYTES:-10000000}
       STOCKFLOW_CACHE_SECONDS: ${STOCKFLOW_CACHE_SECONDS:-86400}
       STOCKFLOW_ALLOWED_HOSTS: ${STOCKFLOW_ALLOWED_HOSTS:-[]} # for example ["models.example.org"]
-    volumes: ["data:/data"]
+    volumes: ["data:/data", "backend-cache:/cache"]
     stop_grace_period: 30s # time to end requests and the programs that write reports
     depends_on:
       redis: {condition: service_healthy}
@@ -66,7 +66,7 @@ services:
     environment:
       <<: *jobs
       STOCKFLOW_WORKERS: ${STOCKFLOW_WORKERS:-2} # simultaneous runs in each worker container
-    volumes: ["data:/data"]
+    volumes: ["data:/data", "worker-cache:/cache"]
     stop_grace_period: 60s # time to finish the current runs
     depends_on:
       redis: {condition: service_healthy}
@@ -99,3 +99,6 @@ services:
 volumes:
   data:
   redis:
+  # Compiled time loops. One for each image: they would overwrite each other's.
+  backend-cache:
+  worker-cache:

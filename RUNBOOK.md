@@ -47,7 +47,7 @@ those marked W, with the same values:
 | `STOCKFLOW_RUN_TIMEOUT_SECONDS` W | `600` | Limit for one run |
 | `STOCKFLOW_MAX_UPLOAD_BYTES` | `10000000` | Limit for one uploaded file: Vensim models, CSV and Excel tables |
 | `STOCKFLOW_THREADS` W | cores, at most 8 (compose: 4) | Threads for the simulations of one batch (sensitivity, calibration, policies) |
-| `NUMBA_CACHE_DIR` W | user cache (images: `/tmp/numba`) | Compiled time loop. Must be writable |
+| `NUMBA_CACHE_DIR` W | user cache (images: `/cache/numba`) | Compiled time loops. Must be writable. In Docker a volume of its own, which may be deleted at any time |
 | `STOCKFLOW_CACHE_SECONDS` | `86400` | How long drawn charts stay in Redis |
 | `STOCKFLOW_ALLOWED_HOSTS` | `[]` | JSON list of the names with dots under which people reach the platform, such as `["models.example.org"]`. `localhost`, addresses and names without dots always work |
 | `STOCKFLOW_CORS_ORIGINS` | `[]` | JSON list; only needed when a browser calls the API directly |
@@ -131,7 +131,7 @@ Both:
 | "'x' is no longer a finite number" | The step is too large for the fastest delay: use a quarter of it or less, or `rk4` |
 | "simultaneous equations: a -> b -> a" | An algebraic loop: put a stock or a delay in it. "At the initial time": give one stock a numeric initial value |
 | "rk45 needs more than 10,000 inner steps" | The model is stiff: use the method `stiff`. Or it diverges: check its equations |
-| The first minute after a start is slower | The time loops are being compiled, 30 to 40 s in each new container; runs work meanwhile, but slower |
+| The first minute after an installation or upgrade is slower | The time loops are being compiled, 30 to 40 s; runs work meanwhile, but slower. Later starts read them from the volume `/cache` |
 | "the run would save N values" | Set a larger `save_step` |
 | "the worker process stopped" | Usually out of memory: fewer sensitivity runs or outputs, or more memory |
 | "the worker stopped responding" | The worker was killed: see `docker compose logs worker`, often out of memory |
@@ -145,7 +145,7 @@ Both:
 | Forecast check without a verdict | Fewer than ten hidden points, or the calibration did not settle: more data, earlier cutoffs, more `samples` |
 | Tipping points: incomplete | The search stops after ten seconds: choose a narrower range |
 | 422 for equilibria or tipping points | The equations depend on time or chance; such a model has no steady states |
-| Cancelling takes long after a start | The worker is still compiling its time loops, up to 40 s, and stops afterwards |
+| Cancelling takes long after the first start | The worker is still compiling its time loops, up to 40 s, and stops afterwards |
 | 413 from `/models/live` | The model is too large to follow sliders or to play: start a normal run |
 | 503 when starting runs | Redis is not reachable: `GET /api/v1/ready`, `docker compose logs redis` |
 | "the server is busy" (503) | Too many slow computations at once: try again in a moment |

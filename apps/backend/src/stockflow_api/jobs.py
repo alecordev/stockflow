@@ -7,7 +7,7 @@ import multiprocessing
 import threading
 import time
 from collections.abc import Sequence
-from concurrent.futures import Future, ProcessPoolExecutor
+from concurrent.futures import Future, ProcessPoolExecutor, ThreadPoolExecutor
 from concurrent.futures.process import BrokenProcessPool
 from multiprocessing import connection
 from multiprocessing.process import BaseProcess
@@ -19,7 +19,7 @@ from kombu.exceptions import OperationalError
 
 from stockflow_jobs import Store
 from stockflow_jobs.execution import HEARTBEAT_SECONDS, execute, ready, warm_up
-from stockflow_jobs.queue import QUEUE, RUN_TASK
+from stockflow_jobs.queue import QUEUE, RUN_TASK, RUNS_PER_PROCESS
 
 from .settings import Settings
 
@@ -63,6 +63,10 @@ class LocalRunner:
         self._lock = threading.Lock()
         self._again: set[str] = set()  # runs that were waiting when a pool broke
         self._closing = False
+        self._unfinished = 0
+        self._executed = 0  # by the present pool
+        # A pool reports the end of a run while it holds its own lock, which `submit` needs too.
+        self._reports = ThreadPoolExecutor(1, thread_name_prefix="run-reports")
         self._pool = self._new_pool()
 
     def _new_pool(self) -> ProcessPoolExecutor:
@@ -88,10 +92,15 @@ class LocalRunner:
                 future = self._pool.submit(execute, *arguments)
             except BrokenProcessPool:
                 self._pool = self._new_pool()
+                self._executed = 0
                 future = self._pool.submit(execute, *arguments)
-        future.add_done_callback(lambda done: self._finished(run_id, done))
+            self._unfinished += 1
+        future.add_done_callback(lambda done: self._reports.submit(self._finished, run_id, done))
 
     def _finished(self, run_id: str, future: Future[None]) -> None:
+        with self._lock:
+            self._unfinished -= 1
+            self._executed += 1
         if future.cancelled():
             return
         error = future.exception()
@@ -116,7 +125,18 @@ class LocalRunner:
         return row is not None and row["status"] == "queued"
 
     def maintain(self) -> None:
-        pass  # the pool reports processes that die
+        """Replace processes that did much work. The pool itself reports those that die.
+
+        Only while nothing runs. ``max_tasks_per_child`` of the executor is no alternative: with
+        Python 3.13 it stopped starting runs in every trial.
+        """
+        with self._lock:
+            enough = self._executed >= RUNS_PER_PROCESS * self.settings.workers
+            if self._closing or self._unfinished or not enough:
+                return
+            old, self._pool = self._pool, self._new_pool()
+            self._executed = 0
+        old.shutdown(wait=False)
 
     def close(self) -> None:
         with self._lock:
@@ -127,6 +147,7 @@ class LocalRunner:
         processes = list((getattr(self._pool, "_processes", None) or {}).values())
         self._pool.shutdown(wait=False, cancel_futures=True)
         _end(processes, CLOSE_SECONDS)
+        self._reports.shutdown(cancel_futures=True)
         for run_id in self.store.active_runs():
             self.store.finish_run(run_id, "cancelled", "Cancelled by a server shutdown")
 

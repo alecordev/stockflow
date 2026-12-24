@@ -9,6 +9,9 @@ from starlette.datastructures import Headers
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+#: Set at shutdown: requests that still wait for their turn must not begin and hold it up.
+CLOSING = threading.Event()
+
 
 class Turns:
     """Lets some requests work and a few more wait; others are refused at once.
@@ -24,6 +27,9 @@ class Turns:
         if not self._places.acquire(blocking=False):
             raise HTTPException(503, "the server is busy; try again in a moment")
         self._work.acquire()
+        if CLOSING.is_set():
+            self.__exit__()
+            raise HTTPException(503, "the server is stopping")
 
     def __exit__(self, *_: object) -> None:
         self._work.release()

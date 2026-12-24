@@ -42,5 +42,16 @@ def test_load_examples(tmp_path):
     (tmp_path / "README.md").write_text("no model", encoding="utf-8")
     assert models.load_examples(store, tmp_path) == 1
     assert store.save_model.call_args.args[0]["id"] == "example-a"
+    assert list(store.retire_examples.call_args.args[0]) == ["example-a"]
+    store.retire_examples.reset_mock()
     assert models.load_examples(store, None) == 0
     assert models.load_examples(store, tmp_path / "missing") == 0
+    store.retire_examples.assert_not_called()  # a wrong setting must not remove anything
+
+
+def test_the_model_of_a_run_has_its_times_and_is_compiled_once():
+    run = {"source": SOURCES["yaml"], "format": "yaml", "request": {}}
+    assert models.executed(run) is models.compiled(SOURCES["yaml"], "yaml")
+    longer = {**run, "request": {"time": {"stop": 7}}}
+    assert models.executed(longer).model.time.stop == 7
+    assert models.executed(longer) is models.executed({**longer})

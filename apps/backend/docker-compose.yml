@@ -16,7 +16,7 @@ services:
       STOCKFLOW_THREADS: ${STOCKFLOW_THREADS:-4} # threads of one batch of simulations
       STOCKFLOW_CORS_ORIGINS: ${STOCKFLOW_CORS_ORIGINS:-[]}
       STOCKFLOW_ALLOWED_HOSTS: ${STOCKFLOW_ALLOWED_HOSTS:-[]}
-    volumes: ["data:/data"]
+    volumes: ["data:/data", "cache:/cache"]
     read_only: true
     tmpfs: ["/tmp:mode=1777,size=1g"]
     cap_drop: [ALL]
@@ -27,3 +27,4 @@ services:
     logging: {driver: json-file, options: {max-size: 10m, max-file: "3"}}
 volumes:
   data:
+  cache: # compiled time loops

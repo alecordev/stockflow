@@ -11,7 +11,7 @@ import json
 import shutil
 import sqlite3
 import time
-from collections.abc import Iterable, Iterator
+from collections.abc import Collection, Iterable, Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -54,6 +54,9 @@ CREATE INDEX IF NOT EXISTS runs_by_status ON runs(status);
 """
 #: Older versions of a model are forgotten.
 KEPT_VERSIONS = 200
+_FIRST_VERSION = """INSERT INTO versions
+    SELECT id, 1, updated_at, title, format, source FROM models
+    WHERE builtin = 0 AND id NOT IN (SELECT model_id FROM versions)"""
 _ACTIVE = "status IN ('queued', 'running')"
 _BUSY_SECONDS = 15  # that an operation waits for others
 _FINISH = f"""UPDATE runs SET status = :status, message = :message, error = :error,
@@ -94,11 +97,7 @@ class Store:
             if "heartbeat_at" not in columns:  # databases created before workers were separate
                 db.execute("ALTER TABLE runs ADD COLUMN heartbeat_at TEXT")
             # Models saved before there was a history start with their present text.
-            db.execute(
-                """INSERT INTO versions
-                   SELECT id, 1, updated_at, title, format, source FROM models
-                   WHERE builtin = 0 AND id NOT IN (SELECT model_id FROM versions)"""
-            )
+            db.execute(_FIRST_VERSION)
 
     def _use_wal(self) -> None:
         """SQLite does not wait for others here, so two programs that start together collide."""
@@ -154,7 +153,8 @@ class Store:
                        description = excluded.description, tags = excluded.tags,
                        counts = excluded.counts, format = excluded.format,
                        source = excluded.source, updated_at = excluded.updated_at
-                   WHERE source != excluded.source OR format != excluded.format""",
+                   WHERE builtin = excluded.builtin
+                       AND (source != excluded.source OR format != excluded.format)""",
                 {
                     **row,
                     "tags": json.dumps(row["tags"]),
@@ -175,6 +175,20 @@ class Store:
                     {"id": row["id"], "kept": KEPT_VERSIONS},
                 )
         return True
+
+    def retire_examples(self, kept: Collection[str]) -> None:
+        """Remove bundled examples that are gone. Those with runs become models of the user."""
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")  # no run may start between looking and deleting
+            for row in db.execute("SELECT id FROM models WHERE builtin = 1").fetchall():
+                if row["id"] in kept:
+                    continue
+                used = db.execute("SELECT 1 FROM runs WHERE model_id = ? LIMIT 1", (row["id"],))
+                if used.fetchone() is None:
+                    db.execute("DELETE FROM models WHERE id = ?", (row["id"],))
+                    continue
+                db.execute("UPDATE models SET builtin = 0 WHERE id = ?", (row["id"],))
+                db.execute(_FIRST_VERSION + " AND id = ?", (row["id"],))
 
     def models(self) -> list[dict[str, Any]]:
         with self.connect() as db:

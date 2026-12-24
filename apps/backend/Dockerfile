@@ -30,13 +30,13 @@ RUN if [ "$WITH_DOCUMENTS" = 1 ]; then \
         && rm -rf /var/lib/apt/lists/* /var/log/apt /var/log/dpkg.log; \
     fi
 RUN useradd --system --uid 10001 --create-home stockflow \
-    && install -d -o stockflow -g stockflow /data
+    && install -d -o stockflow -g stockflow /data /cache
 COPY --from=build /app/.venv /app/.venv
 COPY examples /app/examples
 ENV PATH=/app/.venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     MPLCONFIGDIR=/tmp/matplotlib \
-    NUMBA_CACHE_DIR=/tmp/numba \
+    NUMBA_CACHE_DIR=/cache/numba \
     TEXMFVAR=/tmp/texmf \
     XDG_CACHE_HOME=/tmp/cache \
     STOCKFLOW_HOST=0.0.0.0 \
@@ -44,7 +44,8 @@ ENV PATH=/app/.venv/bin:$PATH \
     STOCKFLOW_EXAMPLES_DIR=/app/examples
 USER stockflow
 WORKDIR /app
-VOLUME /data
+# /cache keeps compiled time loops, so that only the first container of an image compiles them.
+VOLUME ["/data", "/cache"]
 EXPOSE 8000
 HEALTHCHECK --interval=15s --timeout=3s --start-period=20s --retries=3 \
     CMD ["python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=2)"]

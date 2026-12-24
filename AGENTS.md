@@ -101,8 +101,8 @@ All must pass before work is called done. The suites are independent: run them i
   the step; report only what happens at accepted values.
 - **An early exit must say why.** The adaptive methods once returned unfinished steps when the inner step
   became tiny. "Too small to continue" and "finished" are different results.
-- **Numba refuses a cache folder that it cannot write to.** Containers with a read-only file system set
-  `NUMBA_CACHE_DIR=/tmp/numba`.
+- **Numba refuses a cache folder that it cannot write to.** The images set `NUMBA_CACHE_DIR` to a
+  volume. Each image has its own: Numba compares the date of the source file, so two images would replace each other's cache.
 - **Reference counting dominates small compiled functions.** `_small` in `kernels.py` turns it off with `_nrt=False`,
   a private option of Numba: check it when upgrading.
 - **Celery stops a process that needs more than four seconds to start.** Warm up in a thread.
@@ -138,6 +138,10 @@ All must pass before work is called done. The suites are independent: run them i
   must hold while it arrives. New ways to blow up go into `test_hostile.py`.
 - **A process pool outlives a killed parent.** Its workers waited forever, each with its memory; dozens of them made
   tests fail. `warm_up` in `execution.py` now watches the parent. Every new pool needs it as its initializer.
+- **Callbacks of a process pool run under its lock.** Submitting again from `add_done_callback` blocked the API for good when a
+  process died while runs waited. Hand the work to another thread, and test it with real processes: a mocked pool has no lock.
+- **`max_tasks_per_child` of `ProcessPoolExecutor` hangs** (Python 3.13, 8 of 8 trials). `LocalRunner.maintain` replaces the
+  whole pool while nothing runs.
 - **Ctrl+Break reaches a whole process group on Windows.** Pool processes ignore it like Ctrl+C, or they die before the API
   can record their runs as cancelled.
 - **Three versions of a solver drift apart.** Python, machine code and JavaScript must reject a failed trial step in the same

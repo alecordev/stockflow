@@ -26,7 +26,7 @@ from stockflow_jobs.queue import make_celery
 
 from .cache import Cache, NoCache, RedisCache
 from .jobs import CeleryRunner, LocalRunner, Runner
-from .limits import BodyLimit
+from .limits import CLOSING, BodyLimit
 from .models import load_examples
 from .origin import OriginGuard
 from .routes import router
@@ -94,6 +94,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        CLOSING.clear()
+        documents.start()
         store = Store(settings.data_dir.resolve())
         store.prepare()
         count = load_examples(store, settings.examples_dir)
@@ -108,6 +110,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             yield
         finally:
             maintenance.cancel()
+            CLOSING.set()
             documents.stop()
             await asyncio.gather(warming, return_exceptions=True)
             await run_in_threadpool(jobs.close)
