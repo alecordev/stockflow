@@ -6,3 +6,4 @@
 !next.config.ts
 !postcss.config.mjs
 !tsconfig.json
+**/.env*

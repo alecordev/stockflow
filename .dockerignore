@@ -10,7 +10,8 @@
 **/__pycache__
 **/*.pyc
 **/.*_cache
-**/data
-**/runs
+data
+runs
+apps/backend/data
 **/tests
 docs

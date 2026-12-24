@@ -23,16 +23,33 @@ coverage/
 /runs/
 /data/
 *.db
+*.db-*
 *.sqlite3*
+*.rdb
+*.tgz
 apps/backend/data/
 
-# Environment and tools
+# Models of others are often copyrighted: see AGENTS.md
+*.mdl
+*.vmf
+
+# Settings, keys and personal files
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*.p12
+id_rsa*
+id_ed25519*
+docker-compose.override.yml
+.claude/
+
+# Tools
 .playwright-mcp/
 .idea/
 .vscode/
 .DS_Store
 Thumbs.db
 *.log
+*.pid

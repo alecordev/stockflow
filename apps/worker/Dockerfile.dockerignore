@@ -10,3 +10,4 @@
 !apps/worker/src
 **/__pycache__
 **/*.pyc
+**/.env*
