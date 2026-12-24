@@ -19,7 +19,7 @@ work itself is `stockflow_jobs.execution`, which the local mode of the API uses 
 | `docker stop` | No new runs; the current ones get 60 s to finish (`stop_grace_period`) |
 | Only the main process is killed | Its child processes notice and end themselves |
 | Redis stops | Current runs finish, because their state is in SQLite. The worker reconnects |
-| Redis loses its data | The API sends all waiting runs again when it starts |
+| Redis loses its data | The API sends waiting runs again within a minute, and when it starts |
 | A message arrives twice | The second finds the run claimed and does nothing |
 
 Failed runs are not repeated automatically; see D3 in [decisions](../../../docs/decisions.md).

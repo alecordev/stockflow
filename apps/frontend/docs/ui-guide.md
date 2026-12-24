@@ -74,6 +74,9 @@ a program in JavaScript, Python, Julia, MATLAB or R.
 
 **Source.** The text is checked while you type. Press an error to go to its line. `Ctrl+S` saves.
 
+If a newer version of Stockflow refuses a model that an older one accepted, its page shows what is wrong and only the
+source. Correct and save it, and the other views return.
+
 **Run settings.**
 
 - *Simulate*: choose one or more scenarios. Changed constants add a scenario named *Custom*.

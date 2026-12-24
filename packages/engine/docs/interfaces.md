@@ -16,7 +16,7 @@ CompiledModel.nodes[id].kind                       # new kind "hybrid": outputs 
 run(compiled, overrides=None, *, time=None, seed=None, name="base", title="", progress=None,
     include_hidden=False) -> SimulationResult
 run_batch(compiled, samples: Mapping[str, np.ndarray], outputs: Sequence[str], *, time=None, seed=None,
-    progress=None) -> tuple[np.ndarray, np.ndarray]   # times, values[time, output, run]; failed runs hold NaN or inf
+    progress=None, futures=None) -> tuple[np.ndarray, np.ndarray]   # times, values[time, output, run]; failed runs hold NaN or inf
 
 with_decisions(compiled, decisions: Mapping[str, Sequence[Sequence[float]]], overrides=None) -> CompiledModel
 warm_up() -> None                                  # load the compiled time loop
@@ -111,4 +111,13 @@ class StoryPart:                    # a block of a story with what it shows
     block: dict[str, Any]           # as in the contract of the API
     compiled: CompiledModel | None  # the model as it was executed
     output: RunOutput | None
+```
+
+## `documents`: reports as PDF and Word
+
+```python
+documents.available() -> list[DocumentFormat]               # "pdf", "docx": what the installed programs allow
+documents.pictures(output: RunOutput, format: DocumentFormat) -> list[bytes]        # the charts, for write_document
+documents.write_document(output, format, charts: Sequence[bytes], equations=None, timeout: float = 120) -> bytes
+documents.stop() -> None                                    # ends report programs that still run
 ```

@@ -10,7 +10,8 @@ browser  ->  Next.js  /api/v1/[...path]  ->  BACKEND_URL/api/v1/...
 because rewrites in `next.config.ts` are fixed at build time in standalone output. Event streams get
 `no-transform`, which stops compression from holding events back.
 
-Pages are static shells. All data is loaded in the browser through TanStack Query.
+Pages are static shells. All data is loaded in the browser through TanStack Query. Pages of a model load it with
+`WithModel`, which also handles a missing model and one whose text this version refuses (`problems`).
 
 ## Source layout
 

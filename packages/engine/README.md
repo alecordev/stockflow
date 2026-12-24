@@ -30,7 +30,7 @@ stockflow convert model.mdl -o model.yaml    # from Vensim, or between formats
 stockflow schema > model.schema.json         # completion in editors
 ```
 
-`run`, `sensitivity` and `optimize` write `data.csv`, Parquet tables, `result.json`, PNG charts
+`run` and the analyses that save results write `data.csv`, Parquet tables, `result.json`, PNG charts
 (`--engine matplotlib|seaborn`, `--theme light|dark`) and an interactive Plotly `report.html`.
 
 ## Python

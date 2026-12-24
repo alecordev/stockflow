@@ -140,7 +140,7 @@ type InformationResult = ResultBase & { kind: "information"; runs: number; faile
 | GET | `/stories/{id}/export.html` | `?theme=light\|dark` | download: one file that needs no server |
 | POST | `/runs/{id}/cancel` | | `Run` |
 | DELETE | `/runs/{id}` | | 204; 409 while it is active or shown in a story |
-| GET | `/runs/{id}/source` | | `{source, format, definition, graph: Graph}` of the model as it was executed |
+| GET | `/runs/{id}/source` | | `{source, format, definition, graph: Graph}` of the model as it was executed; 422 if this version refuses the text |
 | GET | `/runs/{id}/loops` | `?dataset=base` | `Loops`; 409 unless it is a finished simulation |
 | GET | `/runs/{id}/causes` | `?variable=&from=&to=&dataset=base` | `Causes`; the same |
 | GET | `/runs/{id}/events` | | SSE: `event: run`, `data: Run` on each change; closes after a terminal status |
