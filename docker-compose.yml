@@ -1,0 +1,101 @@
+# The whole platform: docker compose up --build
+#   http://localhost:3000  application
+#   http://localhost:5555  Flower, the monitor of the queue
+# More workers: docker compose up -d --scale worker=3
+name: stockflow
+
+x-hardened: &hardened
+  init: true
+  read_only: true
+  tmpfs: ["/tmp:mode=1777,size=1g"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 512
+  restart: unless-stopped
+  logging: {driver: json-file, options: {max-size: 10m, max-file: "3"}}
+
+# The API and the workers must agree on these.
+x-jobs: &jobs
+  STOCKFLOW_REDIS_URL: redis://redis:6379/0
+  STOCKFLOW_RUN_TIMEOUT_SECONDS: ${STOCKFLOW_RUN_TIMEOUT_SECONDS:-600}
+  STOCKFLOW_THREADS: ${STOCKFLOW_THREADS:-4} # threads of one batch of simulations
+
+services:
+  redis: # queue and chart cache; not published
+    <<: *hardened
+    image: redis:8.12-alpine
+    user: redis
+    # Saved to disk, so waiting runs survive a restart. When memory is full, only keys with an
+    # expiry (the cache) are evicted, never the queue.
+    command: >-
+      redis-server --appendonly yes --save ""
+      --maxmemory ${REDIS_MAXMEMORY:-256mb} --maxmemory-policy volatile-lru
+    volumes: ["redis:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  backend:
+    <<: *hardened
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+      args:
+        WITH_DOCUMENTS: ${WITH_DOCUMENTS:-1} # 0: no PDF and Word reports, and a smaller image
+    image: stockflow-backend
+    expose: ["8000"] # reached through the frontend only
+    environment:
+      <<: *jobs
+      STOCKFLOW_MAX_QUEUED_RUNS: ${STOCKFLOW_MAX_QUEUED_RUNS:-50}
+      STOCKFLOW_MAX_UPLOAD_BYTES: ${STOCKFLOW_MAX_UPLOAD_BYTES:-10000000}
+      STOCKFLOW_CACHE_SECONDS: ${STOCKFLOW_CACHE_SECONDS:-86400}
+      STOCKFLOW_ALLOWED_HOSTS: ${STOCKFLOW_ALLOWED_HOSTS:-[]} # for example ["models.example.org"]
+    volumes: ["data:/data"]
+    stop_grace_period: 30s # time to end requests and the programs that write reports
+    depends_on:
+      redis: {condition: service_healthy}
+
+  worker:
+    <<: *hardened
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+    image: stockflow-worker
+    environment:
+      <<: *jobs
+      STOCKFLOW_WORKERS: ${STOCKFLOW_WORKERS:-2} # simultaneous runs in each worker container
+    volumes: ["data:/data"]
+    stop_grace_period: 60s # time to finish the current runs
+    depends_on:
+      redis: {condition: service_healthy}
+      backend: {condition: service_healthy} # creates the database
+
+  flower:
+    <<: *hardened
+    build:
+      context: .
+      dockerfile: apps/flower/Dockerfile
+    image: stockflow-flower
+    ports: ["127.0.0.1:${FLOWER_PORT:-5555}:5555"]
+    environment:
+      CELERY_BROKER_URL: redis://redis:6379/0
+      FLOWER_BASIC_AUTH: # user:password, taken from .env when it is there
+    depends_on:
+      redis: {condition: service_healthy}
+
+  frontend:
+    <<: *hardened
+    build: apps/frontend
+    image: stockflow-frontend
+    tmpfs: ["/tmp:mode=1777,size=64m", "/app/.next/cache:uid=1000,gid=1000"]
+    ports: ["127.0.0.1:${FRONTEND_PORT:-3000}:3000"]
+    environment:
+      BACKEND_URL: http://backend:8000
+    depends_on:
+      backend: {condition: service_healthy}
+
+volumes:
+  data:
+  redis:

@@ -1,0 +1,29 @@
+# The API alone: docker compose -f apps/backend/docker-compose.yml up --build
+name: stockflow-backend
+services:
+  backend:
+    build:
+      context: ../..
+      dockerfile: apps/backend/Dockerfile
+      args:
+        WITH_DOCUMENTS: ${WITH_DOCUMENTS:-1} # 0: no PDF and Word reports, and a smaller image
+    image: stockflow-backend
+    init: true
+    ports: ["127.0.0.1:${BACKEND_PORT:-8000}:8000"]
+    environment:
+      STOCKFLOW_WORKERS: ${STOCKFLOW_WORKERS:-2}
+      STOCKFLOW_RUN_TIMEOUT_SECONDS: ${STOCKFLOW_RUN_TIMEOUT_SECONDS:-600}
+      STOCKFLOW_THREADS: ${STOCKFLOW_THREADS:-4} # threads of one batch of simulations
+      STOCKFLOW_CORS_ORIGINS: ${STOCKFLOW_CORS_ORIGINS:-[]}
+      STOCKFLOW_ALLOWED_HOSTS: ${STOCKFLOW_ALLOWED_HOSTS:-[]}
+    volumes: ["data:/data"]
+    read_only: true
+    tmpfs: ["/tmp:mode=1777,size=1g"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 30s
+    pids_limit: 512
+    restart: unless-stopped
+    logging: {driver: json-file, options: {max-size: 10m, max-file: "3"}}
+volumes:
+  data:

@@ -1,0 +1,42 @@
+version: 1
+name: fishery
+title: Fishery with a quota
+description: Fish grow back, and a fixed quota is caught each year. Beyond a critical quota the stock collapses.
+tags: [ecology, tipping]
+time: {start: 0, stop: 40, step: 0.25, unit: year, method: rk4, origin: 1990-01-01}
+constants:
+  growth_rate: {value: 0.4, unit: 1/year, range: [0.1, 1, 0.05]}
+  capacity: {value: 1000, unit: ton, range: [500, 2000, 50]}
+  quota: {value: 60, unit: ton/year, range: [0, 160, 5]}
+stocks:
+  fish: {initial: 800, inflows: [regrowth], outflows: [catch], unit: ton}
+flows:
+  regrowth: {equation: growth_rate * fish * (1 - fish / capacity), unit: ton/year}
+  catch: {equation: "min(quota, 2 * fish)", unit: ton/year}
+scenarios:
+  careful: {title: Careful quota, set: {quota: 40}}
+  greedy: {title: High quota, set: {quota: 95}}
+charts:
+  - {title: Fish, y: [fish]}
+  - {title: Growth and catch, y: [regrowth, catch]}
+discovery:
+  collapse:
+    title: When does the stock collapse?
+    outcome: {variable: fish, reduce: final, max: 100}
+    parameters:
+      quota: {min: 40, max: 140}
+      growth_rate: {min: 0.2, max: 0.6}
+      capacity: {min: 700, max: 1300}
+    runs: 500
+  never:
+    outcome: {variable: fish, reduce: final, max: -1000000}
+    parameters: {quota: {min: 10, max: 20}, growth_rate: {min: 0.4, max: 0.6}}
+information:
+  survey:
+    options: [base, careful, greedy]
+    objective: {variable: catch, goal: maximize, reduce: mean, label: Yearly catch}
+    uncertain: {growth_rate: {min: 0.2, max: 0.6}}
+  stock_first:
+    options: [base, careful, greedy]
+    objective: {variable: fish, goal: maximize, reduce: final}
+    uncertain: {growth_rate: {min: 0.2, max: 0.6}, capacity: {min: 700, max: 1300}}

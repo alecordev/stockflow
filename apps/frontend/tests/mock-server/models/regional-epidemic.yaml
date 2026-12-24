@@ -1,0 +1,70 @@
+version: 1
+name: regional-epidemic
+title: Epidemic in four regions
+description: Synthetic example. People travel between four regions, and a rule reduces contacts while many are ill.
+tags: [health, arrays, map]
+dimensions:
+  region: [harbour, capital, hills, islands]
+  origin: [harbour, capital, hills, islands]
+  destination: [harbour, capital, hills, islands]
+time: {start: 0, stop: 160, step: 0.5, unit: day, method: euler}
+constants:
+  inhabitants: {dims: [region], value: {harbour: 4000, capital: 9000, hills: 1500, islands: 800}, unit: person}
+  first_cases: {dims: [region], value: {harbour: 20, capital: 0, hills: 0, islands: 0}, unit: person}
+  contacts: {value: 12, unit: 1/day, range: [2, 20, 0.5], doc: Meetings of one person in a day.}
+  infectivity: {value: 0.025, range: [0.01, 0.06, 0.001]}
+  recovery_time: {value: 7, unit: day}
+  mobility: {value: 0.002, unit: 1/day, range: [0, 0.01, 0.0005], doc: Share of people who travel on a day.}
+  typical_size: {value: 5000, unit: person, doc: A region of this size attracts travellers at the normal rate.}
+  trigger: {value: 600, unit: person, range: [50, 3000, 50], doc: Number of ill people at which contacts are reduced.}
+  release: {value: 150, unit: person, range: [0, 600, 10]}
+  careful_contacts: {value: 6, unit: 1/day}
+stocks:
+  susceptible: {dims: [region], initial: "inhabitants[region] - first_cases[region]", outflows: [infection], unit: person}
+  infected: {dims: [region], initial: "first_cases[region]", inflows: [infection, arrivals], outflows: [recovery, departures], unit: person}
+  recovered: {dims: [region], initial: 0, inflows: [recovery], unit: person}
+flows:
+  infection: {dims: [region], equation: "contacts * infectivity * infected[region] * susceptible[region] / inhabitants[region]", unit: person/day}
+  recovery: {dims: [region], equation: "infected[region] / recovery_time", unit: person/day}
+  arrivals: {dims: [region], equation: "sum(travel[:, region])", unit: person/day}
+  departures: {dims: [region], equation: "sum(travel[region, :])", unit: person/day}
+auxiliaries:
+  travel: {dims: [origin, destination], equation: "mobility * infected[origin] * inhabitants[destination] / typical_size * (0 if origin_is[origin, destination] else 1)", unit: person/day, doc: Ill people who travel.}
+  origin_is: {dims: [origin, destination], equation: "inhabitants[origin] == inhabitants[destination]"}
+  total_infected: {equation: "sum(infected[:])", unit: person}
+  total_recovered: {equation: "sum(recovered[:])", unit: person}
+rules:
+  distancing:
+    label: Keep distance
+    when: total_infected > trigger
+    until: total_infected < release
+    at_least: 14
+    set: {contacts: careful_contacts}
+scenarios:
+  no_distancing: {title: Without the rule, set: {trigger: 100000}}
+charts:
+  - {title: Ill people, y: [total_infected]}
+  - {title: Ill people by region, kind: stacked, y: [infected]}
+  - {title: Contacts, y: [contacts_in_force]}
+maps:
+  spread:
+    title: Ill people by region
+    dimension: region
+    places: {harbour: [-4.4, 41.2], capital: [-3.4, 41.0], hills: [-3.6, 42.0], islands: [-5.6, 41.9]}
+    shapes:
+      harbour: [[[-5.0, 40.7], [-3.9, 40.6], [-3.95, 41.6], [-4.6, 41.8], [-5.1, 41.3]]]
+      capital: [[[-3.9, 40.6], [-2.7, 40.5], [-2.6, 41.5], [-3.95, 41.6]]]
+      hills: [[[-3.95, 41.6], [-2.6, 41.5], [-2.8, 42.5], [-3.9, 42.6], [-4.6, 41.8]]]
+      islands: [[[-5.9, 41.7], [-5.5, 41.6], [-5.3, 41.9], [-5.6, 42.2], [-5.95, 42.0]]]
+    color: infected
+    flows: travel
+  size:
+    title: Regions by size
+    dimension: region
+    places: {harbour: [-4.4, 41.2], capital: [-3.4, 41.0], hills: [-3.6, 42.0], islands: [-5.6, 41.9]}
+    color: infected
+    size: recovered
+    flows: travel
+dashboards:
+  overview: {title: Overview, charts: ["0", infected], numbers: [total_infected, contacts_in_force], decisions: [contacts, trigger], every: 10}
+  short: {title: Only the curve, charts: [total_infected], decisions: [trigger]}

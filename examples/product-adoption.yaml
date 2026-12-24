@@ -1,0 +1,57 @@
+# F. M. Bass, A new product growth for model consumer durables, Management Science 15 (1969). Separating first
+# and repeat purchases follows chapter 9 of J. D. Sterman, Business Dynamics (2000). The numbers are our own.
+version: 1
+name: product-adoption
+title: Product adoption
+description: >-
+  Bass diffusion with repeat purchases. Advertising starts adoption, word of mouth accelerates it,
+  and sales settle at the replacement rate once the market is saturated.
+tags: [business, growth]
+time: {start: 0, stop: 15, step: 0.0625, unit: year, method: rk4}
+constants:
+  market_size: {value: 400000, unit: person, range: [100000, 5000000, 100000]}
+  advertising_effectiveness: {value: 0.02, unit: 1/year, range: [0, 0.1, 0.001]}
+  contact_rate: {value: 60, unit: 1/year, range: [0, 300, 5]}
+  adoption_fraction: {value: 0.02, unit: dimensionless, range: [0, 0.05, 0.001]}
+  initial_units: {value: 2, unit: unit/person, doc: Units bought when adopting., range: [0, 5, 0.1]}
+  repeat_units: {value: 0.5, unit: unit/(person*year), doc: Units each adopter buys per year afterwards., range: [0, 2, 0.05]}
+stocks:
+  potential_adopters: {initial: market_size, outflows: [adoption], unit: person}
+  adopters: {initial: 0, inflows: [adoption], unit: person}
+flows:
+  adoption: {equation: from_advertising + from_word_of_mouth, unit: person/year}
+auxiliaries:
+  from_advertising: {equation: advertising_effectiveness * potential_adopters, unit: person/year}
+  from_word_of_mouth: {equation: contact_rate * adoption_fraction * potential_adopters * adopters / market_size, unit: person/year}
+  first_sales: {equation: initial_units * adoption, unit: unit/year}
+  repeat_sales: {equation: repeat_units * adopters, unit: unit/year}
+  total_sales: {equation: first_sales + repeat_sales, unit: unit/year}
+scenarios:
+  heavy_advertising: {title: Heavy advertising, set: {advertising_effectiveness: 0.08}}
+  viral: {title: Viral product, set: {adoption_fraction: 0.035}}
+charts:
+  - {title: Adopters, kind: area, y: [adopters]}
+  - {title: Sales, kind: stacked, y: [first_sales, repeat_sales]}
+  - {title: Sources of adoption, y: [from_advertising, from_word_of_mouth]}
+sensitivity:
+  market:
+    runs: 300
+    parameters:
+      adoption_fraction: {min: 0.012, max: 0.035}
+      advertising_effectiveness: {distribution: lognormal, mean: -3.9, sd: 0.4}
+    outputs: [adopters, total_sales]
+layout:
+  potential_adopters: [180, 160]
+  adoption: [400, 160]
+  adopters: [620, 160]
+  from_advertising: [280, 300]
+  from_word_of_mouth: [510, 300]
+  market_size: [180, 40]
+  advertising_effectiveness: [160, 400]
+  contact_rate: [420, 420]
+  adoption_fraction: [600, 420]
+  first_sales: [620, 40]
+  initial_units: [420, 40]
+  repeat_sales: [820, 220]
+  repeat_units: [820, 340]
+  total_sales: [820, 60]

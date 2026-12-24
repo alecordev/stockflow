@@ -1,0 +1,12 @@
+# Used instead of a root .dockerignore because the build context is the repository root.
+*
+!pyproject.toml
+!uv.lock
+!packages/*/pyproject.toml
+!packages/*/README.md
+!packages/*/src
+!apps/worker/pyproject.toml
+!apps/worker/README.md
+!apps/worker/src
+**/__pycache__
+**/*.pyc

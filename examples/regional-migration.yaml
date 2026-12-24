@@ -1,0 +1,55 @@
+version: 1
+name: regional-migration
+title: Migration between regions
+description: >-
+  Three regions exchange people according to the attractiveness of their jobs. Shows arrays: every
+  equation is written once and applied to each region.
+tags: [society, arrays]
+time: {start: 0, stop: 60, step: 0.25, unit: year, method: rk4}
+dimensions:
+  region: [coast, valley, highlands]
+  destination: [coast, valley, highlands]
+constants:
+  growth_fraction: {dims: [region], value: {coast: 0.004, valley: 0.008, highlands: 0.012}, unit: 1/year}
+  initial_population: {dims: [region], value: {coast: 500, valley: 300, highlands: 200}, unit: thousand people}
+  jobs: {dims: [region], value: {coast: 450, valley: 160, highlands: 70}, unit: thousand jobs}
+  mobility: {value: 0.03, unit: 1/year, doc: Share of people who consider moving each year., range: [0, 0.2, 0.005]}
+  job_growth_coast: {value: 0.005, unit: 1/year, range: [-0.02, 0.04, 0.001]}
+stocks:
+  population: {dims: [region], initial: "initial_population[region]", inflows: [births, arrivals], outflows: [departures], unit: thousand people}
+flows:
+  births: {dims: [region], equation: "growth_fraction[region] * population[region]", unit: thousand people/year, label: net births}
+  arrivals: {dims: [region], equation: "migrants * attraction[region] / sum(attraction[:])", unit: thousand people/year}
+  departures: {dims: [region], equation: "mobility * population[region]", unit: thousand people/year}
+auxiliaries:
+  migrants: {equation: "sum(departures[:])", unit: thousand people/year}
+  jobs_now:
+    dims: [region]
+    equation: "jobs[region] * (exp(job_growth_coast * time) if is_coast[region] > 0 else 1)"
+    unit: thousand jobs
+  is_coast: {dims: [region], equation: "1 if jobs[region] == jobs[coast] else 0"}
+  attraction: {dims: [region], equation: "population[region] * (jobs_now[region] / population[region]) ** 1.5", doc: Weight of each region as a destination.}
+  moves: {dims: [region, destination], equation: "departures[region] * attraction[destination] / sum(attraction[:])", unit: thousand people/year, doc: People who move from a region to a destination.}
+  total_population: {equation: "sum(population[:])", unit: thousand people}
+scenarios:
+  coastal_boom: {title: Coastal boom, set: {job_growth_coast: 0.03}}
+  highland_jobs: {title: Jobs in the highlands, set: {"jobs[highlands]": 200}}
+charts:
+  - {title: Population by region, kind: stacked, y: [population]}
+  - {title: Arrivals, y: [arrivals]}
+maps:
+  regions:
+    title: Population and migration
+    dimension: region
+    coordinates: plane
+    places: {coast: [0, 0], valley: [4, 2], highlands: [6, 6]}
+    color: population
+    size: jobs_now
+    flows: moves
+sensitivity:
+  mobility:
+    runs: 200
+    parameters:
+      mobility: {min: 0.005, max: 0.08}
+      job_growth_coast: {distribution: normal, mean: 0.005, sd: 0.008}
+    outputs: [population]

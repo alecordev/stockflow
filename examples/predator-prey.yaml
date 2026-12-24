@@ -1,0 +1,52 @@
+# The equations of A. J. Lotka (1925) and V. Volterra (1926), with the numbers of an unsigned teaching model.
+version: 1
+name: predator-prey
+title: Predator and prey
+description: >-
+  Lotka-Volterra population cycles. Predators thrive when prey is plentiful, overshoot, and then
+  starve, which lets the prey recover.
+tags: [ecology, oscillation]
+time: {start: 0, stop: 12, step: 0.03125, unit: season, method: rk4}
+constants:
+  prey_birth_fraction: {value: 1, unit: 1/season, range: [0, 5, 0.1]}
+  predation_rate: {value: 0.035, unit: 1/(predator*season), range: [0.005, 0.05, 0.001]}
+  predator_birth_fraction: {value: 0.01, unit: 1/(prey*season), range: [0, 0.05, 0.001]}
+  predator_death_fraction: {value: 1, unit: 1/season, range: [0, 2, 0.01]}
+stocks:
+  prey: {initial: 100, inflows: [prey_births], outflows: [prey_deaths], unit: prey}
+  predators: {initial: 15, inflows: [predator_births], outflows: [predator_deaths], unit: predator}
+flows:
+  prey_births: {equation: prey_birth_fraction * prey, unit: prey/season}
+  prey_deaths: {equation: predation_rate * predators * prey, unit: prey/season}
+  predator_births: {equation: predator_birth_fraction * prey * predators, unit: predator/season}
+  predator_deaths: {equation: predator_death_fraction * predators, unit: predator/season}
+scenarios:
+  fertile_prey: {title: Fertile prey, description: Prey reproduce 50% faster., set: {prey_birth_fraction: 1.5}}
+  long_lived_predators: {title: Long-lived predators, set: {predator_death_fraction: 0.6}}
+charts:
+  - {title: Populations, y: [prey, predators]}
+  - {title: Phase portrait, kind: phase, x: prey, y: [predators]}
+sensitivity:
+  ecology:
+    runs: 200
+    parameters:
+      prey_birth_fraction: {min: 0.8, max: 1.2}
+      predation_rate: {distribution: normal, mean: 0.035, sd: 0.004, min: 0.02, max: 0.05}
+optimization:
+  most_predators:
+    goal: maximize
+    variable: predators
+    reduce: mean
+    parameters: {prey_birth_fraction: [0.5, 1.5]}
+    max_evaluations: 100
+layout:
+  prey: [540, 100]
+  predators: [540, 395]
+  prey_births: [320, 100]
+  prey_deaths: [735, 100]
+  predator_births: [320, 395]
+  predator_deaths: [735, 395]
+  prey_birth_fraction: [185, 240]
+  predation_rate: [880, 240]
+  predator_birth_fraction: [185, 550]
+  predator_death_fraction: [860, 550]

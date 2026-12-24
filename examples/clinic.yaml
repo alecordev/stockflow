@@ -1,0 +1,46 @@
+# Discrete events and stocks together. All data are invented.
+version: 1
+name: clinic
+title: Walk-in clinic
+description: >-
+  Patients arrive at random, see a nurse and then a doctor. A long wait spreads by word of mouth,
+  lowers the reputation of the clinic and so the number of patients that come.
+tags: [health, queue, events]
+time: {start: 0, stop: 400, step: 1, unit: hour}
+
+constants:
+  doctors: {value: 3, unit: dimensionless, range: [1, 8, 1]}
+  nurses: {value: 1, unit: dimensionless, range: [1, 5, 1]}
+  normal_arrivals: {value: 11, unit: patient/hour, range: [1, 30, 1]}
+  visit_duration: {value: 0.25, unit: hour/patient, range: [0.05, 1, 0.05]}
+  acceptable_wait: {value: 1, unit: hour}
+  reputation_time: {value: 40, unit: hour, doc: How slowly opinions change}
+
+processes:
+  clinic:
+    label: Clinic
+    unit: patient
+    arrivals: normal_arrivals * reputation
+    resources: {nurse: nurses, doctor: doctors}
+    stages:
+      - {name: triage, resource: nurse, duration: random_exponential(0.06)}
+      - {name: visit, resource: doctor, duration: random_exponential(visit_duration), patience: 6, next: {exit: 0.85, test: 0.15}}
+      - {name: test, duration: 0.5, next: {visit: 1}}
+
+stocks:
+  reputation: {initial: 1, net_flow: (deserved - reputation) / reputation_time, unit: dimensionless}
+auxiliaries:
+  expected_wait: {equation: clinic.visit_queue * visit_duration / doctors, unit: hour}
+  deserved: {equation: "1 / (1 + (expected_wait / acceptable_wait) ** 2)", unit: dimensionless}
+
+scenarios:
+  more_doctors: {title: Four doctors, set: {doctors: 4}}
+  faster: {title: Shorter visits, set: {visit_duration: 0.18}}
+
+charts:
+  - {title: Patients waiting, y: [clinic.triage_queue, clinic.visit_queue]}
+  - {title: Reputation and use, y: [reputation, clinic.doctor_use]}
+  - {title: Expected wait, y: [expected_wait]}
+
+tests:
+  every_patient_is_counted: clinic.arrived == clinic.completed + clinic.abandoned + clinic.in_system

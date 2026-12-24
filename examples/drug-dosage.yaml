@@ -1,0 +1,47 @@
+# A standard model with one compartment for the blood. Several numbers come from an unsigned teaching model.
+version: 1
+name: drug-dosage
+title: Drug dosage
+description: >-
+  A medicine is swallowed at regular intervals, absorbed from the gut and cleared from the blood.
+  Find a schedule that stays effective without becoming toxic.
+tags: [health, pharmacology]
+time: {start: 0, stop: 72, step: 0.125, unit: hour, method: rk4}
+constants:
+  daily_dose: {value: 11000, unit: mg/day, range: [0, 18000, 300]}
+  doses_per_day: {value: 4, unit: 1/day, range: [1, 6, 1]}
+  last_dose_before: {value: 48, unit: hour, range: [0, 72, 1]}
+  absorption_rate: {value: 0.25, unit: 1/hour, range: [0.05, 2, 0.05]}
+  half_life: {value: 6, unit: hour, range: [1, 24, 0.25]}
+  blood_volume: {value: 4.6, unit: liter, range: [4, 6, 0.1]}
+  effective_level: {value: 800, unit: mg/liter}
+  toxic_level: {value: 1000, unit: mg/liter}
+stocks:
+  gut: {initial: 0, inflows: [intake], outflows: [absorption], unit: mg, label: medicine in gut}
+  plasma: {initial: 0, inflows: [absorption], outflows: [excretion], unit: mg, label: medicine in plasma}
+flows:
+  intake:
+    equation: daily_dose / doses_per_day * pulse_train(0, time_step, 24 / doses_per_day, last_dose_before) / time_step
+    unit: mg/hour
+    doc: Each dose enters within one time step.
+  absorption: {equation: absorption_rate * gut, unit: mg/hour}
+  excretion: {equation: ln(2) / half_life * plasma, unit: mg/hour}
+auxiliaries:
+  concentration: {equation: plasma / blood_volume, unit: mg/liter, label: plasma concentration}
+  effective_threshold: {equation: effective_level, unit: mg/liter}
+  toxic_threshold: {equation: toxic_level, unit: mg/liter}
+scenarios:
+  once_daily: {title: Once a day, set: {doses_per_day: 1}}
+  six_times: {title: Six times a day, set: {doses_per_day: 6}}
+  slow_clearance: {title: Slow clearance, description: "A patient who clears the drug at half the speed.", set: {half_life: 12}}
+charts:
+  - {title: Plasma concentration, y: [concentration, effective_threshold, toxic_threshold]}
+  - {title: Medicine in the body, kind: area, y: [gut, plasma]}
+sensitivity:
+  patients:
+    runs: 400
+    parameters:
+      half_life: {distribution: normal, mean: 6, sd: 1, min: 3, max: 10}
+      blood_volume: {min: 4, max: 6}
+      absorption_rate: {distribution: triangular, min: 0.15, mode: 0.25, max: 0.5}
+    outputs: [concentration]

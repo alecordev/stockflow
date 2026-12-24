@@ -1,0 +1,64 @@
+# The general structure (demand forecast, stock control, production delay) is described in chapter 18 of
+# J. D. Sterman, Business Dynamics (2000). The numbers and the table here are our own.
+version: 1
+name: supply-chain
+title: Inventory and work in process
+description: >-
+  A bicycle maker forecasts demand, manages inventory and work in process, and produces with a
+  third-order delay. A small step in orders is amplified into large swings in production starts.
+tags: [business, operations, oscillation]
+time: {start: 0, stop: 100, step: 0.125, save_step: 0.25, unit: week, method: euler}
+constants:
+  base_orders: {value: 1200, unit: bicycle/week}
+  order_step: {value: 0.15, unit: dimensionless, doc: Relative change in orders at week 5., range: [-0.5, 1, 0.05]}
+  demand_noise: {value: 0, unit: dimensionless, doc: Standard deviation of weekly orders relative to the base., range: [0, 0.3, 0.01]}
+  minimum_processing_time: {value: 1, unit: week, range: [0.5, 6, 0.5]}
+  safety_stock_coverage: {value: 3, unit: week, range: [0, 8, 0.5]}
+  inventory_adjustment_time: {value: 3, unit: week, range: [1, 30, 1]}
+  wip_adjustment_time: {value: 3, unit: week, range: [1, 30, 1]}
+  manufacturing_time: {value: 6, unit: week, range: [2, 20, 1]}
+  forecast_time: {value: 10, unit: week, range: [1, 30, 1]}
+lookups:
+  order_fulfillment:
+    unit: dimensionless
+    doc: Share of desired shipments made, given the ratio x of maximum to desired shipments. Computed as x / (1 + x^4)^(1/4).
+    points: [[0, 0], [0.25, 0.25], [0.5, 0.492], [0.75, 0.7], [1, 0.841], [1.25, 0.918], [1.5, 0.956], [2, 0.985], [3, 0.997], [4, 1]]
+stocks:
+  inventory: {initial: desired_inventory, inflows: [production], outflows: [shipments], unit: bicycle}
+  work_in_process: {initial: desired_wip, inflows: [production_starts], outflows: [production], unit: bicycle}
+flows:
+  production_starts: {equation: "max(0, desired_production + (desired_wip - work_in_process) / wip_adjustment_time)", unit: bicycle/week}
+  production: {equation: "delay3(production_starts, manufacturing_time)", unit: bicycle/week}
+  shipments: {equation: customer_orders * order_fulfillment(maximum_shipments / customer_orders), unit: bicycle/week}
+auxiliaries:
+  customer_orders:
+    equation: base_orders * max(0.1, 1 + step(order_step, 5) + demand_noise * random_normal(-3, 3, 0, 1))
+    unit: bicycle/week
+  demand_forecast: {equation: "smooth(customer_orders, forecast_time)", unit: bicycle/week}
+  maximum_shipments: {equation: inventory / minimum_processing_time, unit: bicycle/week}
+  desired_inventory: {equation: demand_forecast * (minimum_processing_time + safety_stock_coverage), unit: bicycle}
+  desired_production: {equation: "max(0, demand_forecast + (desired_inventory - inventory) / inventory_adjustment_time)", unit: bicycle/week}
+  desired_wip: {equation: manufacturing_time * desired_production, unit: bicycle}
+  inventory_coverage: {equation: inventory / shipments, unit: week}
+scenarios:
+  lean: {title: Lean stock, description: A third of the safety stock., set: {safety_stock_coverage: 1}}
+  patient: {title: Patient ordering, description: Slower corrections of work in process., set: {wip_adjustment_time: 10, inventory_adjustment_time: 15}}
+charts:
+  - {title: Orders and production, y: [customer_orders, production_starts, production, shipments]}
+  - {title: Inventory and work in process, y: [inventory, work_in_process]}
+  - {title: Inventory coverage, y: [inventory_coverage]}
+sensitivity:
+  policy:
+    runs: 300
+    parameters:
+      inventory_adjustment_time: {min: 2, max: 12}
+      wip_adjustment_time: {min: 1, max: 10}
+      manufacturing_time: {min: 4, max: 8}
+    outputs: [inventory, production_starts]
+optimization:
+  calm_production:
+    goal: minimize
+    variable: production_starts
+    reduce: max
+    parameters: {inventory_adjustment_time: [1, 30], wip_adjustment_time: [1, 30]}
+    max_evaluations: 300

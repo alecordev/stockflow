@@ -1,0 +1,30 @@
+# The reaction of Robertson (1966), a standard test for stiff solvers. The reaction rates differ by
+# nine orders of magnitude; rk4 would need steps of about 0.001.
+version: 1
+name: autocatalysis
+title: Autocatalytic reaction
+description: Three substances react at very different speeds. Solved with the implicit method.
+tags: [chemistry, stiff]
+time: {start: 0, stop: 400, step: 1, unit: second, method: stiff}
+
+constants:
+  slow: {value: 0.04, range: [0.01, 0.2, 0.01]}
+  medium: 10000
+  fast: 30000000
+
+stocks:
+  a: {label: A, initial: 1, inflows: [backward], outflows: [decomposition]}
+  b: {label: B, initial: 0, inflows: [decomposition], outflows: [backward, conversion]}
+  c: {label: C, initial: 0, inflows: [conversion]}
+flows:
+  decomposition: slow * a
+  backward: medium * b * c
+  conversion: fast * b ** 2
+auxiliaries:
+  b_scaled: {label: B times 10000, equation: 10000 * b}
+
+charts:
+  - {title: Concentrations, y: [a, c, b_scaled]}
+
+tests:
+  mass_is_conserved: abs(a + b + c - 1) < 1e-6

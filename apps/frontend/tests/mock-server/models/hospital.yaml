@@ -1,0 +1,44 @@
+version: 1
+name: hospital
+title: Hospital district
+description: Wards as modules, inhabitants as agents and a clinic as a process, around ordinary stocks.
+tags: [health, agents]
+time: {start: 0, stop: 60, step: 0.25, unit: day, method: euler}
+constants:
+  admissions: {value: 12, unit: person/day, range: [0, 40, 1]}
+  infectivity: {value: 0.05, range: [0, 0.2, 0.01]}
+stocks:
+  fatigue: {initial: 1, inflows: [tiring], outflows: [resting]}
+flows:
+  tiring: pressure(ward.occupied / 60) / 5
+  resting: fatigue / 5
+auxiliaries:
+  load: ward.occupied + clinic.in_system
+lookups:
+  pressure: {points: [[0, 0.5], [0.5, 0.8], [1, 1.4], [1.5, 2.6], [2, 3]], doc: Work pressure for each level of occupancy.}
+templates:
+  unit:
+    inputs: [arrivals]
+    constants: {stay: 6}
+    stocks: {occupied: {initial: 40, inflows: [entering], outflows: [leaving]}}
+    flows: {entering: arrivals, leaving: occupied / stay}
+modules:
+  ward: {use: unit, inputs: {arrivals: admissions}, set: {stay: 5}}
+agents:
+  person:
+    count: 1000
+    attributes: {age: {initial: "random_uniform(0, 80)"}}
+    states: [healthy, ill]
+    initial_state: healthy
+    transitions:
+      - {from: healthy, to: ill, rate: infectivity}
+      - {from: ill, to: healthy, after: 8}
+processes:
+  clinic:
+    arrivals: admissions
+    resources: {doctor: 3}
+    stages:
+      - {name: visit, resource: doctor, duration: 0.2}
+charts:
+  - {title: Fatigue, y: [fatigue]}
+  - {title: Occupied beds, y: [ward.occupied, load]}

@@ -1,0 +1,11 @@
+# Only a locked set of dependencies: there is no code of ours in this service.
+[project]
+name = "stockflow-flower"
+version = "0.1.0"
+description = "Flower, the web monitor of the Celery queue"
+requires-python = ">=3.13"
+license = "Apache-2.0"
+dependencies = ["celery[redis]>=5.6", "flower>=2.1"]
+
+[tool.uv]
+package = false

@@ -1,0 +1,51 @@
+version: 1
+name: carrying-capacity
+title: Overshoot and collapse
+description: >-
+  A population lives off a resource that it also wears down. Delayed limits let it overshoot, and
+  consumption then erodes the carrying capacity itself.
+tags: [ecology, sustainability]
+time: {start: 0, stop: 200, step: 0.25, save_step: 0.5, unit: year, method: rk4}
+constants:
+  maximum_birth_fraction: {value: 0.08, unit: 1/year, range: [0, 0.2, 0.005]}
+  normal_death_fraction: {value: 0.02, unit: 1/year, range: [0, 0.1, 0.005]}
+  consumption_per_capita: {value: 0.004, unit: capacity/(person*year), range: [0, 0.05, 0.001]}
+  regeneration_time: {value: 60, unit: year, range: [10, 500, 10]}
+  initial_capacity: {value: 1000, unit: capacity}
+  capacity_need: {value: 1, unit: capacity/person, range: [0.5, 2, 0.1]}
+lookups:
+  births_from_adequacy: {unit: dimensionless, points: [[0, 0], [0.5, 0.25], [1, 0.6], [1.5, 0.85], [2, 0.95], [4, 1]]}
+  deaths_from_adequacy: {unit: dimensionless, points: [[0, 12], [0.25, 6], [0.5, 4], [1, 2.4], [1.5, 1.4], [2, 1.1], [4, 1]]}
+stocks:
+  population: {initial: 20, inflows: [births], outflows: [deaths], unit: person}
+  carrying_capacity: {initial: initial_capacity, inflows: [regeneration], outflows: [degradation], unit: capacity, non_negative: true}
+flows:
+  births: {equation: population * maximum_birth_fraction * births_from_adequacy(adequacy), unit: person/year}
+  deaths: {equation: population * normal_death_fraction * deaths_from_adequacy(adequacy), unit: person/year}
+  regeneration:
+    equation: carrying_capacity * (1 - carrying_capacity / initial_capacity) / regeneration_time
+    unit: capacity/year
+    doc: Logistic recovery towards the original capacity.
+  degradation: {equation: consumption_per_capita * population, unit: capacity/year}
+auxiliaries:
+  adequacy: {equation: carrying_capacity / (population * capacity_need), unit: dimensionless, doc: Resources available per person relative to need.}
+scenarios:
+  careful: {title: Careful use, set: {consumption_per_capita: 0.001}}
+  exploitation: {title: Heavy exploitation, set: {consumption_per_capita: 0.03}}
+charts:
+  - {title: Population and capacity, y: [population, carrying_capacity]}
+  - {title: Trajectory, kind: phase, x: carrying_capacity, y: [population]}
+sensitivity:
+  impact:
+    runs: 300
+    parameters:
+      consumption_per_capita: {min: 0.001, max: 0.01}
+      regeneration_time: {min: 30, max: 120}
+    outputs: [population, carrying_capacity]
+optimization:
+  sustainable:
+    goal: maximize
+    variable: population
+    reduce: final
+    parameters: {consumption_per_capita: [0.0005, 0.01], maximum_birth_fraction: [0.03, 0.15]}
+    max_evaluations: 200

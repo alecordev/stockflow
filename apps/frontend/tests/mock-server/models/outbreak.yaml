@@ -1,0 +1,47 @@
+version: 1
+name: outbreak
+title: Outbreak with a calendar
+description: An epidemic in a town, with dates and weekly counts. The counts are synthetic.
+tags: [health, calendar]
+time: {start: 0, stop: 120, step: 0.25, save_step: 1, unit: day, method: rk4, origin: 2020-03-01}
+constants:
+  contacts: {value: 0.35, unit: 1/day, range: [0.05, 0.6, 0.01], doc: Infectious contacts of one person per day.}
+  recovery_time: {value: 8, unit: day, range: [3, 15, 0.5]}
+  people: {value: 10000, unit: person}
+stocks:
+  healthy: {initial: people - 10, outflows: [infection], unit: person}
+  infected: {initial: 10, inflows: [infection], outflows: [recovery], unit: person}
+  recovered: {initial: 0, inflows: [recovery], unit: person}
+flows:
+  infection: {equation: contacts * healthy * infected / people, unit: person/day}
+  recovery: {equation: infected / recovery_time, unit: person/day}
+data:
+  counted: {unit: person, doc: Synthetic counts, times: [2020-03-04, 2020-03-11, 2020-03-18, 2020-03-25, 2020-04-01, 2020-04-08, 2020-04-15, 2020-04-22, 2020-04-29, 2020-05-06, 2020-05-13, 2020-05-20, 2020-05-27, 2020-06-03, 2020-06-10, 2020-06-17, 2020-06-24], values: [17, 61, 191, 621, 1559, 2329, 2452, 1489, 988, 542, 301, 172, 96, 53, 29, 18, 9]}
+scenarios:
+  distance: {title: Keep distance, set: {contacts: 0.22}}
+charts:
+  - {title: People, y: [healthy, infected, recovered]}
+  - {title: New cases, y: [infection]}
+tests:
+  few_ill: {title: Never more than 1000 ill, check: infected <= 1000}
+calibration:
+  counts:
+    observations: [{variable: infected, data: counted}]
+    parameters:
+      contacts: {min: 0.2, max: 0.45}
+      recovery_time: {min: 5, max: 12}
+  hasty:
+    observations: [{variable: infected, data: counted}]
+    parameters: {contacts: {min: 0.2, max: 0.45}}
+    samples: 400
+forecasts:
+  spring:
+    calibration: counts
+    cutoffs: [2020-04-15, 2020-05-10]
+  short:
+    calibration: counts
+    cutoffs: [2020-04-15]
+    horizon: 21
+  unsettled:
+    calibration: hasty
+    cutoffs: [45]

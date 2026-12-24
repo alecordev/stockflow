@@ -1,0 +1,23 @@
+version: 1
+name: two-regions
+title: Two regions
+description: Growth of two regions, written with arrays.
+tags: [population, arrays]
+dimensions: {region: [north, south]}
+time: {start: 2000, stop: 2050, step: 0.25, unit: year, method: rk4}
+constants:
+  growth: {dims: [region], value: {north: 0.02, south: 0.035}, unit: 1/year}
+stocks:
+  pop: {dims: [region], initial: 100, inflows: [births], unit: person}
+flows:
+  births: {dims: [region], equation: "growth[region] * pop[region]", unit: person/year}
+auxiliaries:
+  total: {equation: "sum(pop[:])", unit: person}
+charts:
+  - {title: Population by region, kind: stacked, y: [pop]}
+  - {title: Total population, kind: line, y: [total]}
+layout:
+  growth: [120, 40]
+  births: [120, 200]
+  pop: [320, 200]
+  total: [520, 200]

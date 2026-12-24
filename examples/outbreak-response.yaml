@@ -1,0 +1,118 @@
+version: 1
+name: outbreak-response
+title: Outbreak with adaptive measures
+description: >-
+  An infection spreads through a town. Contacts are restricted when hospitals fill up and released when
+  they empty. Shows dates, a rule, calibration on weekly counts, forecast checks, and three studies of
+  what is not known. All data are synthetic.
+tags: [health, policy, uncertainty]
+time: {start: 0, stop: 240, step: 0.125, save_step: 1, unit: day, method: rk4, origin: 2024-09-02}
+constants:
+  population: {value: 100000, unit: person}
+  first_cases: {value: 20, unit: person}
+  contacts: {value: 12, unit: 1/day, doc: Contacts per person and day without measures., range: [2, 20, 0.5]}
+  infection_probability: {value: 0.025, unit: dimensionless, range: [0.01, 0.05, 0.001]}
+  incubation: {value: 4, unit: day, range: [1, 10, 0.5]}
+  illness: {value: 7, unit: day, range: [3, 14, 0.5]}
+  hospital_share: {value: 0.04, unit: dimensionless, range: [0.01, 0.1, 0.005]}
+  hospital_stay: {value: 10, unit: day, range: [4, 20, 1]}
+  beds: {value: 400, unit: person, range: [100, 1000, 50]}
+  restricted_contacts: {value: 6, unit: 1/day, doc: Contacts while the measures are in force., range: [2, 12, 0.5]}
+  start_level: {value: 0.5, unit: dimensionless, doc: Share of the beds in use that starts the measures., range: [0.05, 1, 0.05]}
+  end_level: {value: 0.2, unit: dimensionless, range: [0.01, 0.9, 0.01]}
+  shortest: {value: 14, unit: day, range: [0, 60, 7]}
+  cost_of_a_bed: {value: 1, unit: thousand euro/(person*day)}
+  cost_without_bed: {value: 20, unit: thousand euro/(person*day)}
+  cost_of_measures: {value: 300, unit: thousand euro/day, range: [0, 2000, 50]}
+  week: {value: 7, unit: day}
+stocks:
+  susceptible: {initial: population - first_cases, outflows: [infection], unit: person}
+  exposed: {initial: first_cases, inflows: [infection], outflows: [onset], unit: person}
+  infectious: {initial: 0, inflows: [onset], outflows: [recovery, admission], unit: person}
+  in_hospital: {initial: 0, inflows: [admission], outflows: [discharge], unit: person, label: In hospital}
+  recovered: {initial: 0, inflows: [recovery, discharge], unit: person}
+  days_restricted: {initial: 0, inflows: [restricted], unit: day, label: Days with measures}
+  social_cost: {initial: 0, inflows: [cost], unit: thousand euro, label: Social cost}
+flows:
+  infection: {equation: contacts * infection_probability * susceptible * infectious / population, unit: person/day}
+  onset: {equation: exposed / incubation, unit: person/day}
+  recovery: {equation: (1 - hospital_share) * infectious / illness, unit: person/day}
+  admission: {equation: hospital_share * infectious / illness, unit: person/day}
+  discharge: {equation: in_hospital / hospital_stay, unit: person/day}
+  restricted: {equation: measures.active, unit: dimensionless}
+  cost: {equation: "in_hospital * cost_of_a_bed + max(in_hospital - beds, 0) * cost_without_bed + measures.active * cost_of_measures", unit: thousand euro/day}
+auxiliaries:
+  weekly_cases: {equation: week * onset, unit: person, label: New cases per week}
+  bed_use: {equation: in_hospital / beds, unit: dimensionless, label: Share of beds in use}
+rules:
+  measures:
+    label: Contact restrictions
+    when: bed_use > start_level
+    until: bed_use < end_level
+    at_least: shortest
+    set: {contacts: restricted_contacts}
+data:
+  reported:
+    label: Reported cases per week (synthetic)
+    unit: person
+    times: [2024-09-16, 2024-09-23, 2024-09-30, 2024-10-07, 2024-10-14, 2024-10-21, 2024-10-28]
+    values: [60, 102, 229, 395, 847, 1377, 2774]
+scenarios:
+  no_measures: {title: No measures, set: {start_level: 100}}
+  early: {title: Early measures, description: Restrictions start at one tenth of the beds., set: {start_level: 0.1, end_level: 0.05}}
+charts:
+  - {title: Beds, y: [in_hospital]}
+  - {title: Cases per week, y: [weekly_cases, reported]}
+  - {title: Measures in force, y: [measures.active]}
+  - {title: Contacts, y: [contacts_in_force]}
+calibration:
+  weekly_counts:
+    observations: [{variable: weekly_cases, data: reported, error: lognormal}]
+    parameters:
+      infection_probability: {min: 0.01, max: 0.05}
+      incubation: {distribution: normal, mean: 4, sd: 1, min: 1, max: 10}
+    samples: 4000
+forecasts:
+  next_weeks: {title: Two weeks ahead, calibration: weekly_counts, cutoffs: [2024-10-07, 2024-10-14], horizon: 14}
+policies:
+  thresholds:
+    objectives:
+      - {variable: in_hospital, goal: minimize, reduce: max, label: Most people in hospital}
+      - {variable: days_restricted, goal: minimize, label: Days with measures}
+    parameters: {start_level: [0.05, 1], end_level: [0.01, 0.5], restricted_contacts: [3, 10]}
+    uncertain: {infection_probability: {min: 0.02, max: 0.032}}
+    futures: 30
+    measure: p10
+    population: 40
+    generations: 25
+discovery:
+  overload:
+    title: When do the beds not suffice in spite of the measures?
+    outcome: {variable: bed_use, reduce: max, min: 1}
+    parameters:
+      infection_probability: {min: 0.015, max: 0.04}
+      incubation: {min: 2, max: 7}
+      hospital_share: {min: 0.02, max: 0.07}
+      hospital_stay: {min: 6, max: 15}
+      restricted_contacts: {min: 4, max: 10}
+    runs: 2000
+information:
+  what_to_measure:
+    title: What should be measured before choosing when to start?
+    options: [base, early]
+    objective: {variable: social_cost, goal: minimize, label: Social cost}
+    uncertain:
+      infection_probability: {min: 0.015, max: 0.035}
+      hospital_share: {min: 0.02, max: 0.07}
+      illness: {min: 5, max: 10}
+    runs: 2000
+dashboards:
+  council:
+    title: Town council
+    charts: [in_hospital, weekly_cases]
+    numbers: [in_hospital, days_restricted]
+    decisions: [contacts, beds]
+    every: 14
+tests:
+  nobody_is_lost: abs(susceptible + exposed + infectious + in_hospital + recovered - population) < 0.001
+  measures_help: {title: Fewer than 1000 in hospital, check: in_hospital < 1000}

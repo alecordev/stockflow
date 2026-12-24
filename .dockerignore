@@ -1,0 +1,16 @@
+# Fallback. The services have their own lists: apps/*/Dockerfile.dockerignore and
+# apps/frontend/.dockerignore, which BuildKit uses instead of this file.
+.git
+.github
+**/.env
+**/.env.*
+**/.venv
+**/node_modules
+**/.next
+**/__pycache__
+**/*.pyc
+**/.*_cache
+**/data
+**/runs
+**/tests
+docs

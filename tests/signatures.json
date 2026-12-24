@@ -1,0 +1,1045 @@
+{
+ "stockflow.analysis.LeastSquares": {
+  "__init__": "(points: 'np.ndarray', costs: 'np.ndarray', covariance: 'np.ndarray') -> None"
+ },
+ "stockflow.analysis.OptimizationResult": {
+  "__init__": "(spec: 'OptimizationSpec', parameters: 'dict[str, float]', value: 'float', baseline: 'float', evaluations: 'int', history: 'list[tuple[int, float, float]]' = <factory>, runs: 'list[SimulationResult]' = <factory>) -> None"
+ },
+ "stockflow.analysis.SensitivityResult": {
+  "__init__": "(spec: 'SensitivitySpec', times: 'np.ndarray', bands: 'dict[str, pd.DataFrame]', parameters: 'pd.DataFrame', finals: 'pd.DataFrame', influence: 'pd.DataFrame', failed_runs: 'int', runs: 'int', sobol: 'dict[str, pd.DataFrame] | None' = None) -> None"
+ },
+ "stockflow.analysis.at_times": "(values: 'np.ndarray', times: 'np.ndarray', wanted: 'np.ndarray') -> 'np.ndarray'",
+ "stockflow.analysis.check_constants": "(compiled: 'CompiledModel', names: 'Iterable[str]', where: 'str') -> 'None'",
+ "stockflow.analysis.check_scalar": "(compiled: 'CompiledModel', name: 'str', where: 'str') -> 'None'",
+ "stockflow.analysis.constant_samples": "(compiled: 'CompiledModel', overrides: 'Mapping[str, float] | None', chosen: 'Mapping[str, np.ndarray]') -> 'dict[str, np.ndarray]'",
+ "stockflow.analysis.draw_samples": "(spec: 'SensitivitySpec') -> 'dict[str, np.ndarray]'",
+ "stockflow.analysis.evaluate": "(compiled: 'CompiledModel', samples: 'Mapping[str, np.ndarray]', outputs: 'Sequence[str]', summarise: 'Callable[[np.ndarray, np.ndarray], np.ndarray]', *, time: 'TimeSpec | None' = None, seed: 'int | None' = None, progress: 'Progress | None' = None, futures: 'int | None' = 1) -> 'np.ndarray'",
+ "stockflow.analysis.frozen": "(dist: 'Distribution') -> 'Any'",
+ "stockflow.analysis.is_random": "(compiled: 'CompiledModel') -> 'bool'",
+ "stockflow.analysis.least_squares": "(residuals: 'Callable[[np.ndarray], np.ndarray]', starts: 'np.ndarray', low: 'np.ndarray', high: 'np.ndarray', *, cost: 'Costs | None' = None, weights: 'Callable[[np.ndarray], np.ndarray] | None' = None, rounds: 'int' = 30, step: 'float' = 0.0001) -> 'LeastSquares'",
+ "stockflow.analysis.observed_points": "(compiled: 'CompiledModel', name: 'str', time: 'TimeSpec', where: 'str') -> 'tuple[np.ndarray, np.ndarray]'",
+ "stockflow.analysis.prior_density": "(definition: 'Mapping[str, Any]', x: 'np.ndarray') -> 'np.ndarray'",
+ "stockflow.analysis.quantile": "(dist: 'Distribution', u: 'np.ndarray') -> 'np.ndarray'",
+ "stockflow.analysis.reduce_series": "(values: 'np.ndarray', times: 'np.ndarray', how: 'str') -> 'np.ndarray'",
+ "stockflow.analysis.refine": "(costs: 'Costs', start: 'np.ndarray', value: 'float', low: 'np.ndarray', high: 'np.ndarray', radius: 'float', rng: 'np.random.Generator', rounds: 'int' = 100) -> 'tuple[np.ndarray, float]'",
+ "stockflow.analysis.run_optimization": "(compiled: 'CompiledModel', spec: 'OptimizationSpec', overrides: 'Mapping[str, float] | None' = None, *, time: 'TimeSpec | None' = None, seed: 'int | None' = None, progress: 'Progress | None' = None) -> 'OptimizationResult'",
+ "stockflow.analysis.run_sensitivity": "(compiled: 'CompiledModel', spec: 'SensitivitySpec', overrides: 'Mapping[str, float] | None' = None, *, time: 'TimeSpec | None' = None, seed: 'int | None' = None, progress: 'Progress | None' = None) -> 'SensitivityResult'",
+ "stockflow.charts.Arrow": {
+  "__init__": "(x: 'tuple[float, float]', y: 'tuple[float, float]', width: 'float', text: 'str') -> None"
+ },
+ "stockflow.charts.Colors": {
+  "__init__": "(surface: 'str', ink: 'str', muted: 'str', grid: 'str', series: 'tuple[str, ...]', scale: 'tuple[str, ...]') -> None"
+ },
+ "stockflow.charts.Figure": {
+  "__init__": "(id: 'str', title: 'str', panels: 'list[Panel]') -> None"
+ },
+ "stockflow.charts.MapView": {
+  "__init__": "(places: 'list[Place]', arrows: 'list[Arrow]', limits: 'tuple[float, float]', unit: 'str', aspect: 'float', extent: 'tuple[float, float, float, float]') -> None"
+ },
+ "stockflow.charts.Panel": {
+  "__init__": "(title: 'str', x_label: 'str', y_label: 'str', kind: 'PanelKind', series: 'list[Series]', bands: 'list[tuple[str, np.ndarray, np.ndarray, float]]' = <factory>, note: 'str' = '', references: 'list[tuple[str, float]]' = <factory>, marks: 'list[tuple[str, Any]]' = <factory>, rows: 'list[list[str]]' = <factory>, limits: 'tuple[float, float] | None' = None, boxes: 'list[tuple[float, float, float, float]]' = <factory>, map: 'MapView | None' = None, calendar: 'tuple[str, str] | None' = None) -> None"
+ },
+ "stockflow.charts.Place": {
+  "__init__": "(label: 'str', x: 'float', y: 'float', value: 'float', size: 'float | None', rings: 'list[np.ndarray]') -> None"
+ },
+ "stockflow.charts.Series": {
+  "__init__": "(label: 'str', x: 'np.ndarray', y: 'np.ndarray', color: 'int' = 0, points: 'bool' = False, low: 'np.ndarray | None' = None, high: 'np.ndarray | None' = None) -> None"
+ },
+ "stockflow.charts.build_figures": "(output: 'RunOutput') -> 'list[Figure]'",
+ "stockflow.charts.draw_plotly": "(figure: 'Figure', theme: 'Theme' = 'light', animate: 'bool' = False) -> 'Any'",
+ "stockflow.charts.draw_static": "(figure: 'Figure', theme: 'Theme' = 'light', engine: 'Engine' = 'matplotlib') -> 'MplFigure'",
+ "stockflow.charts.render": "(figure: 'Figure', format: \"Literal['png', 'svg', 'pdf']\" = 'png', theme: 'Theme' = 'light', engine: 'Engine' = 'matplotlib') -> 'bytes'",
+ "stockflow.cli.calibrate": "(model: 'ModelFile', name: \"Annotated[str | None, typer.Argument(help='Definition; default: the first')]\" = None, out: 'Output' = None, set_: 'Overrides' = None, theme: 'ThemeOption' = 'light', engine: 'EngineOption' = 'matplotlib') -> 'None'",
+ "stockflow.cli.check": "(model: 'ModelFile', out: 'Output' = None, set_: 'Overrides' = None, theme: 'ThemeOption' = 'light', engine: 'EngineOption' = 'matplotlib') -> 'None'",
+ "stockflow.cli.convert": "(source: \"Annotated[Path, typer.Argument(help='Vensim .mdl or a model file', exists=True)]\", out: \"Annotated[Path | None, typer.Option('--out', '-o', help='Output file')]\" = None) -> 'None'",
+ "stockflow.cli.discover": "(model: 'ModelFile', name: \"Annotated[str | None, typer.Argument(help='Definition; default: the first')]\" = None, out: 'Output' = None, set_: 'Overrides' = None, theme: 'ThemeOption' = 'light', engine: 'EngineOption' = 'matplotlib') -> 'None'",
+ "stockflow.cli.document": "(results: \"Annotated[Path, typer.Argument(help='Folder written by another command', exists=True)]\", format: \"Annotated[DocumentFormat, typer.Option('--format', '-f')]\" = 'pdf', model: \"Annotated[Path | None, typer.Option(help='Adds the equations of this model')]\" = None) -> 'None'",
+ "stockflow.cli.equations": "(model: 'ModelFile', latex: \"Annotated[bool, typer.Option('--latex', help='Print LaTeX')]\" = False) -> 'None'",
+ "stockflow.cli.equilibria": "(model: 'ModelFile', set_: 'Overrides' = None) -> 'None'",
+ "stockflow.cli.export": "(model: 'ModelFile', target: \"Annotated[str, typer.Argument(help='latex, python, julia, matlab, r, javascript or html')]\", out: \"Annotated[Path | None, typer.Option('--out', '-o', help='Output file')]\" = None) -> 'None'",
+ "stockflow.cli.flatten": "(model: 'ModelFile', out: \"Annotated[Path | None, typer.Option('--out', '-o', help='Output file')]\" = None) -> 'None'",
+ "stockflow.cli.forecast": "(model: 'ModelFile', name: \"Annotated[str | None, typer.Argument(help='Definition; default: the first')]\" = None, out: 'Output' = None, set_: 'Overrides' = None, theme: 'ThemeOption' = 'light', engine: 'EngineOption' = 'matplotlib') -> 'None'",
+ "stockflow.cli.graph": "(model: 'ModelFile', loops: \"Annotated[int, typer.Option(help='Loops to list')]\" = 20) -> 'None'",
+ "stockflow.cli.import_data": "(model: 'ModelFile', file: \"Annotated[Path, typer.Argument(help='Table (.csv, .tsv, .txt, .xlsx)', exists=True)]\", time: \"Annotated[str, typer.Option('--time', help='Column with numbers or dates')]\", series: \"Annotated[list[str], typer.Option('--series', help='COLUMN=NAME, repeatable; with --split COLUMN:TEXT=NAME')]\", unit: \"Annotated[str | None, typer.Option(help='Unit of time, if the model has none')]\" = None, origin: \"Annotated[str | None, typer.Option(help='Date at time 0, if there is none')]\" = None, sheet: \"Annotated[str | None, typer.Option(help='Sheet of a workbook')]\" = None, split: \"Annotated[str | None, typer.Option(help='Column whose text picks the series')]\" = None, out: \"Annotated[Path | None, typer.Option('--out', '-o', help='Output file')]\" = None) -> 'None'",
+ "stockflow.cli.import_latex": "(source: \"Annotated[Path, typer.Argument(help='File with LaTeX equations', exists=True)]\", out: \"Annotated[Path | None, typer.Option('--out', '-o', help='Output file')]\" = None) -> 'None'",
+ "stockflow.cli.information": "(model: 'ModelFile', name: \"Annotated[str | None, typer.Argument(help='Definition; default: the first')]\" = None, out: 'Output' = None, set_: 'Overrides' = None, theme: 'ThemeOption' = 'light', engine: 'EngineOption' = 'matplotlib') -> 'None'",
+ "stockflow.cli.loops": "(model: 'ModelFile', set_: 'Overrides' = None, count: \"Annotated[int, typer.Option(help='Loops to list')]\" = 10) -> 'None'",
+ "stockflow.cli.main": "(version: \"Annotated[bool, typer.Option('--version', callback=_version, is_eager=True)]\" = False) -> 'None'",
+ "stockflow.cli.optimize": "(model: 'ModelFile', name: \"Annotated[str | None, typer.Argument(help='Definition; default: the first')]\" = None, out: 'Output' = None, set_: 'Overrides' = None, theme: 'ThemeOption' = 'light', engine: 'EngineOption' = 'matplotlib') -> 'None'",
+ "stockflow.cli.policy": "(model: 'ModelFile', name: \"Annotated[str | None, typer.Argument(help='Definition; default: the first')]\" = None, out: 'Output' = None, set_: 'Overrides' = None, theme: 'ThemeOption' = 'light', engine: 'EngineOption' = 'matplotlib') -> 'None'",
+ "stockflow.cli.run": "(model: 'ModelFile', out: 'Output' = None, scenario: \"Annotated[list[str] | None, typer.Option('--scenario', '-c', help='Repeatable; default: all')]\" = None, set_: 'Overrides' = None, method: \"Annotated[str | None, typer.Option(help='euler, heun, rk4 or rk45')]\" = None, step: \"Annotated[float | None, typer.Option(help='Integration step')]\" = None, stop: \"Annotated[float | None, typer.Option(help='Final time')]\" = None, seed: \"Annotated[int | None, typer.Option(help='Noise seed')]\" = None, theme: 'ThemeOption' = 'light', engine: 'EngineOption' = 'matplotlib') -> 'None'",
+ "stockflow.cli.schema": "(kind: \"Annotated[Literal['model'], typer.Argument()]\" = 'model') -> 'None'",
+ "stockflow.cli.sensitivity": "(model: 'ModelFile', name: \"Annotated[str | None, typer.Argument(help='Definition; default: the first')]\" = None, out: 'Output' = None, set_: 'Overrides' = None, theme: 'ThemeOption' = 'light', engine: 'EngineOption' = 'matplotlib') -> 'None'",
+ "stockflow.cli.tipping": "(model: 'ModelFile', parameter: \"Annotated[str, typer.Argument(help='Constant to vary')]\", low: \"Annotated[float, typer.Argument(help='Start of its range')]\", high: \"Annotated[float, typer.Argument(help='End of its range')]\", set_: 'Overrides' = None, cycles: \"Annotated[bool, typer.Option(help='Also follow oscillations')]\" = True) -> 'None'",
+ "stockflow.cli.validate": "(model: 'ModelFile') -> 'None'",
+ "stockflow.compiler.CompiledModel": {
+  "ids": "(self, *kinds: 'NodeKind') -> 'list[str]'",
+  "resolve_outputs": "(self, requested: 'Iterable[str]') -> 'list[str]'",
+  "program": "(self, vector: 'bool', start_only: 'bool' = False) -> 'Program'",
+  "derivative_inputs": "(self) -> 'set[str]'",
+  "__init__": "(model: 'Model', nodes: 'dict[str, Node]', order: 'list[str]', static: 'set[str]', start_order: 'list[str]', dims_of: 'dict[str, list[str]]', source: 'Model', groups: 'list[GroupPlan]' = <factory>, _programs: 'dict[tuple[bool, bool], Program]' = <factory>, _native: 'NativeProgram | None' = None, _pattern: 'Pattern | None' = None) -> None"
+ },
+ "stockflow.compiler.Node": {
+  "inputs": "(self) -> 'set[str]'",
+  "start_inputs": "(self) -> 'set[str]'",
+  "__init__": "(id: 'str', kind: 'NodeKind', equation: 'ast.expr | None' = None, start: 'ast.expr | None' = None, value: 'float' = 0.0, noise: \"Literal['uniform', 'normal'] | None\" = None, delay: 'ast.expr | None' = None, condition: 'ast.expr | None' = None, non_negative: 'bool' = False, shock: 'ast.expr | None' = None, reads: 'tuple[str, ...]' = ()) -> None"
+ },
+ "stockflow.compiler.Program": {
+  "__init__": "(factory: 'Callable[..., Any]', lines: 'dict[int, str]') -> None"
+ },
+ "stockflow.compiler.compile_model": "(model: 'Model') -> 'CompiledModel'",
+ "stockflow.continuation.tipping_points": "(compiled: 'CompiledModel', parameter: 'str', low: 'float', high: 'float', overrides: 'Mapping[str, float] | None' = None, *, cycles: 'bool' = True, seconds: 'float' = 10) -> 'dict[str, Any]'",
+ "stockflow.dates.as_text": "(value: 'object') -> 'object'",
+ "stockflow.dates.calendar_unit": "(unit: 'str') -> 'str | None'",
+ "stockflow.dates.labels": "(times: 'Iterable[float]', origin: 'str', unit: 'str') -> 'list[str] | None'",
+ "stockflow.dates.parse_date": "(text: 'str') -> 'datetime'",
+ "stockflow.dates.replace_dates": "(text: 'str', origin: 'str | None', unit: 'str') -> 'str'",
+ "stockflow.dates.to_date": "(value: 'float', origin: 'str', unit: 'str') -> 'datetime'",
+ "stockflow.dates.to_time": "(moment: 'datetime', origin: 'str', unit: 'str') -> 'float'",
+ "stockflow.dates.write_date": "(moment: 'datetime') -> 'str'",
+ "stockflow.decisions.CalibrationResult": {
+  "__init__": "(spec: 'CalibrationSpec', parameters: 'pd.DataFrame', samples: 'pd.DataFrame', acceptance: 'float', converged: 'bool', evaluations: 'int', times: 'np.ndarray', bands: 'dict[str, pd.DataFrame]', observed: 'pd.DataFrame', runs: 'list[SimulationResult]' = <factory>) -> None"
+ },
+ "stockflow.decisions.CheckResult": {
+  "__init__": "(name: 'str', title: 'str', automatic: 'bool', passed: 'bool', message: 'str' = '', time: 'float | None' = None) -> None"
+ },
+ "stockflow.decisions.PolicyResult": {
+  "__init__": "(spec: 'PolicySpec', parameters: 'pd.DataFrame', objectives: 'np.ndarray', baseline: 'list[float]', feasible: 'bool', balanced: 'int', evaluations: 'int', futures: 'int', runs: 'list[SimulationResult]' = <factory>) -> None"
+ },
+ "stockflow.decisions.TestReport": {
+  "__init__": "(tests: 'list[CheckResult]', times: 'np.ndarray') -> None"
+ },
+ "stockflow.decisions.compile_check": "(compiled: 'CompiledModel', text: 'str', where: 'str') -> 'list[_Check]'",
+ "stockflow.decisions.crowding": "(costs: 'np.ndarray', rank: 'np.ndarray') -> 'np.ndarray'",
+ "stockflow.decisions.dominated_by": "(costs: 'np.ndarray', violation: 'np.ndarray') -> 'np.ndarray'",
+ "stockflow.decisions.effective_size": "(chains: 'np.ndarray') -> 'float'",
+ "stockflow.decisions.run_calibration": "(compiled: 'CompiledModel', spec: 'CalibrationSpec', overrides: 'Mapping[str, float] | None' = None, *, time: 'TimeSpec | None' = None, seed: 'int | None' = None, progress: 'Progress | None' = None) -> 'CalibrationResult'",
+ "stockflow.decisions.run_policy": "(compiled: 'CompiledModel', spec: 'PolicySpec', overrides: 'Mapping[str, float] | None' = None, *, time: 'TimeSpec | None' = None, seed: 'int | None' = None, progress: 'Progress | None' = None) -> 'PolicyResult'",
+ "stockflow.decisions.run_tests": "(compiled: 'CompiledModel', overrides: 'Mapping[str, float] | None' = None, *, time: 'TimeSpec | None' = None, seed: 'int | None' = None, progress: 'Progress | None' = None) -> 'TestReport'",
+ "stockflow.decisions.sort_fronts": "(costs: 'np.ndarray', violation: 'np.ndarray') -> 'np.ndarray'",
+ "stockflow.decisions.split_rhat": "(chains: 'np.ndarray') -> 'float'",
+ "stockflow.discovery.Box": {
+  "__init__": "(limits: 'dict[str, Limit]', coverage: 'float', density: 'float', mass: 'float', runs: 'int') -> None"
+ },
+ "stockflow.discovery.DiscoveryResult": {
+  "__init__": "(spec: 'DiscoverySpec', parameters: 'pd.DataFrame', outcome: 'np.ndarray', of_interest: 'np.ndarray', boxes: 'list[Box]', path: 'list[tuple[float, float, int]]', importance: 'dict[str, float]', runs: 'int', failed_runs: 'int', times: 'np.ndarray') -> None"
+ },
+ "stockflow.discovery.Limit": {
+  "__init__": "(min: 'float | None', max: 'float | None', p_value: 'float') -> None"
+ },
+ "stockflow.discovery.check_work": "(simulations: 'int', time: 'TimeSpec', where: 'str') -> 'None'",
+ "stockflow.discovery.find_boxes": "(table: 'pd.DataFrame', of_interest: 'np.ndarray') -> 'tuple[list[Box], list[tuple[float, float, int]]]'",
+ "stockflow.discovery.importance": "(x: 'np.ndarray', y: 'np.ndarray') -> 'np.ndarray'",
+ "stockflow.discovery.run_discovery": "(compiled: 'CompiledModel', spec: 'DiscoverySpec', overrides: 'Mapping[str, float] | None' = None, *, time: 'TimeSpec | None' = None, seed: 'int | None' = None, progress: 'Progress | None' = None) -> 'DiscoveryResult'",
+ "stockflow.documents.DocumentError": {},
+ "stockflow.documents.MissingProgram": {},
+ "stockflow.documents.available": "() -> 'list[DocumentFormat]'",
+ "stockflow.documents.pictures": "(output: 'RunOutput', format: 'DocumentFormat') -> 'list[bytes]'",
+ "stockflow.documents.stop": "() -> 'None'",
+ "stockflow.documents.write_document": "(output: 'RunOutput', format: 'DocumentFormat', charts: 'Sequence[bytes]', equations: 'Sequence[Mapping[str, str]] | None' = None, timeout: 'float' = 120) -> 'bytes'",
+ "stockflow.dominance.causes": "(compiled: 'CompiledModel', variable: 'str', start: 'float', stop: 'float', overrides: 'Mapping[str, float] | None' = None, *, time: 'TimeSpec | None' = None, seed: 'int | None' = None) -> 'dict[str, Any]'",
+ "stockflow.dominance.loop_scores": "(compiled: 'CompiledModel', overrides: 'Mapping[str, float] | None' = None, *, time: 'TimeSpec | None' = None, seed: 'int | None' = None, max_points: 'int' = 400) -> 'dict[str, Any]'",
+ "stockflow.errors.Cancelled": {},
+ "stockflow.errors.ExpressionError": {},
+ "stockflow.errors.Issue": {
+  "__init__": "(path: 'str', message: 'str') -> None"
+ },
+ "stockflow.errors.ModelError": {
+  "__init__": "(self, issues: 'list[Issue]') -> 'None'"
+ },
+ "stockflow.errors.SimulationError": {},
+ "stockflow.errors.StockflowError": {},
+ "stockflow.exporters.Language": {
+  "__init__": "(render: 'Callable[[_Plan], str]', functions: 'dict[str, str]', reserved: 'set[str]', helpers: 'dict[str, str]', comment: 'str' = '#', power: 'str' = '^', unequal: 'str' = '!=', negation: 'str' = '!', both: 'str' = '&&', either: 'str' = '||', choice: 'str' = '({test} ? {yes} : {no})', floats: 'bool' = True, pairs: 'bool' = False, modulo: 'str' = 'mod({a}, {b})') -> None"
+ },
+ "stockflow.exporters.export_model": "(compiled: 'CompiledModel', target: 'str') -> 'str'",
+ "stockflow.exporters.latex_text": "(text: 'str') -> 'str'",
+ "stockflow.exporters.one_line": "(text: 'str', limit: 'int' = 300) -> 'str'",
+ "stockflow.exporters.script_literal": "(value: 'Any') -> 'str'",
+ "stockflow.expressions.Emitter": {
+  "__init__": "(vector: 'bool', resolve: 'Callable[[str], str]', tables: 'Mapping[str, str]' = <factory>) -> None"
+ },
+ "stockflow.expressions.base_name": "(identifier: 'str') -> 'str'",
+ "stockflow.expressions.calls": "(node: 'ast.AST') -> 'Iterator[ast.Call]'",
+ "stockflow.expressions.expand": "(node: 'ast.expr', dims_of: 'Mapping[str, list[str]]', dimensions: 'Mapping[str, list[str]]', bound: 'Mapping[str, str]', share: 'Callable[[str, ast.expr], ast.expr] | None' = None, spend: 'Callable[[int], None]' = <function <lambda>>, shared: 'Mapping[str, ast.expr]' = mappingproxy({})) -> 'ast.expr'",
+ "stockflow.expressions.flat_id": "(name: 'str', elements: 'tuple[str, ...]') -> 'str'",
+ "stockflow.expressions.function_name": "(call: 'ast.Call') -> 'str'",
+ "stockflow.expressions.names": "(node: 'ast.AST') -> 'Iterator[str]'",
+ "stockflow.expressions.parse": "(text: 'str') -> 'ast.expr'",
+ "stockflow.expressions.size": "(tree: 'ast.AST') -> 'int'",
+ "stockflow.forecast.ForecastCheck": {
+  "__init__": "(cutoff: 'float', to: 'float', converged: 'bool', parameters: 'pd.DataFrame', forecasts: 'list[VariableForecast]') -> None"
+ },
+ "stockflow.forecast.ForecastResult": {
+  "__init__": "(spec: 'ForecastSpec', calibration: 'CalibrationSpec', times: 'np.ndarray', checks: 'list[ForecastCheck]', scores: 'list[tuple[str, str, Score]]', evaluations: 'int', warnings: 'list[str]' = <factory>) -> None"
+ },
+ "stockflow.forecast.Score": {
+  "__init__": "(points: 'int', rmse: 'float', mae: 'float', bias: 'float', crps: 'float', coverage_50: 'float', coverage_90: 'float', naive_rmse: 'float', skill: 'float | None') -> None"
+ },
+ "stockflow.forecast.VariableForecast": {
+  "__init__": "(variable: 'str', data: 'str', bands: 'pd.DataFrame', points: 'pd.DataFrame', score: 'Score | None') -> None"
+ },
+ "stockflow.forecast.crps": "(sample: 'np.ndarray', value: 'float') -> 'float'",
+ "stockflow.forecast.run_forecast": "(compiled: 'CompiledModel', spec: 'ForecastSpec', overrides: 'Mapping[str, float] | None' = None, *, time: 'TimeSpec | None' = None, seed: 'int | None' = None, progress: 'Progress | None' = None) -> 'ForecastResult'",
+ "stockflow.forecast.series_used": "(compiled: 'CompiledModel', variables: 'Iterable[str]') -> 'list[str]'",
+ "stockflow.graph.CausalGraph": {
+  "__init__": "(nodes: 'list[GraphNode]' = <factory>, edges: 'list[GraphEdge]' = <factory>, loops: 'list[Loop]' = <factory>) -> None"
+ },
+ "stockflow.graph.GraphEdge": {
+  "__init__": "(source: 'str', target: 'str', type: \"Literal['flow', 'influence']\", polarity: 'Sign') -> None"
+ },
+ "stockflow.graph.GraphNode": {
+  "__init__": "(id: 'str', label: 'str', kind: 'str', unit: 'str', doc: 'str', equation: 'str', x: 'float | None', y: 'float | None') -> None"
+ },
+ "stockflow.graph.Loop": {
+  "__init__": "(nodes: 'list[str]', polarity: \"Literal['R', 'B', '?']\") -> None"
+ },
+ "stockflow.graph.build_graph": "(compiled: 'CompiledModel') -> 'CausalGraph'",
+ "stockflow.graph.describe": "(name: 'str', item: 'object') -> 'str'",
+ "stockflow.hybrid.Group": {
+  "start": "(self, values: 'Sequence[float]', rng: 'np.random.Generator') -> 'tuple[float, ...]'",
+  "step": "(self, values: 'Sequence[float]', t: 'float') -> 'tuple[float, ...]'",
+  "__init__": "(self, *args, **kwargs)"
+ },
+ "stockflow.hybrid.GroupPlan": {
+  "create": "(self, t0: 'float', t1: 'float', dt: 'float') -> 'Group'",
+  "__init__": "(owner: 'str', outputs: 'tuple[str, ...]', start_reads: 'tuple[str, ...]', reads: 'tuple[str, ...]', build: 'Callable[[float, float, float], Group]', spec: 'Any' = None) -> None"
+ },
+ "stockflow.hybrid.plan_groups": "(model: 'Model', dims_of: 'Mapping[str, list[str]]') -> 'tuple[list[GroupPlan], list[Issue]]'",
+ "stockflow.hybrid_kernels.pairwise_sum": "(a, n)",
+ "stockflow.hybrid_kernels.simulate": "(rhs, observe, formula, method, clock, c, y, d, first, lags, offsets, history, noise, floors, shocked, pattern, widths, chosen, visible, out, groups, state, others, generators, signal)",
+ "stockflow.hybrid_native.GroupCode": {
+  "write": "(self, clock: 'Mapping[str, str]', tables: 'dict[str, str]') -> 'list[str]'",
+  "arrays": "(self) -> 'tuple[np.ndarray, ...]'",
+  "pack": "(self, groups: 'Sequence[Any]') -> 'tuple[np.ndarray, ...]'",
+  "__init__": "(plans: 'list[GroupPlan]', spec: 'list[int]' = <factory>, starts: 'list[int]' = <factory>, formulas: 'list[tuple[_Formula, dict[str, str]]]' = <factory>, table: 'list[list[int]]' = <factory>, lists: 'list[int]' = <factory>, reads: 'list[str]' = <factory>) -> None"
+ },
+ "stockflow.hybrid_native.NotCompilable": {},
+ "stockflow.information.InformationResult": {
+  "__init__": "(spec: 'InformationSpec', parameters: 'pd.DataFrame', objectives: 'pd.DataFrame', chosen: 'str', perfect: 'float', values: 'dict[str, Value]', curves: 'dict[str, pd.DataFrame]', runs: 'int', failed_runs: 'int', times: 'np.ndarray') -> None"
+ },
+ "stockflow.information.Value": {
+  "__init__": "(value: 'float', low: 'float', high: 'float') -> None"
+ },
+ "stockflow.information.run_information": "(compiled: 'CompiledModel', spec: 'InformationSpec', overrides: 'Mapping[str, float] | None' = None, *, time: 'TimeSpec | None' = None, seed: 'int | None' = None, progress: 'Progress | None' = None) -> 'InformationResult'",
+ "stockflow.information.value_of_everything": "(benefits: 'np.ndarray') -> 'float'",
+ "stockflow.information.value_of_one": "(x: 'np.ndarray', benefits: 'np.ndarray', rng: 'np.random.Generator') -> 'Value'",
+ "stockflow.integrate.DormandPrince": {
+  "__init__": "(self) -> 'None'"
+ },
+ "stockflow.integrate.Stiff": {
+  "__init__": "(self) -> 'None'"
+ },
+ "stockflow.integrate.make_stepper": "(method: 'Method') -> 'Stepper'",
+ "stockflow.kernels.advance": "(rhs, observe, method, clock, C, Y, D, first, size, lags, offsets, history, noise, floors, shocked, places, out, strict, runs, pattern)",
+ "stockflow.loader.build_model": "(data: 'dict[str, Any]') -> 'Model'",
+ "stockflow.loader.dumps": "(model: 'Model', format: 'Format' = 'yaml') -> 'str'",
+ "stockflow.loader.issue_path": "(location: 'Iterable[str | int]') -> 'str'",
+ "stockflow.loader.load": "(path: 'str | Path') -> 'Model'",
+ "stockflow.loader.loads": "(source: 'str', format: 'Format' = 'yaml') -> 'Model'",
+ "stockflow.loader.parse_document": "(source: 'str', format: 'Format' = 'yaml') -> 'dict[str, Any]'",
+ "stockflow.loader.to_dict": "(model: 'Model') -> 'dict[str, Any]'",
+ "stockflow.mathml.to_mathml": "(latex: 'str') -> 'str | None'",
+ "stockflow.modules.flatten": "(model: 'Model') -> 'Model'",
+ "stockflow.modules.rename": "(text: 'str', change: 'Callable[[str], str]') -> 'str'",
+ "stockflow.native.NativeProgram": {
+  "__init__": "(self, compiled: 'CompiledModel') -> 'None'",
+  "constants": "(self, parameters: 'Sequence[Any]', fixed: 'Sequence[Any]', *times: 'float') -> 'Any'"
+ },
+ "stockflow.patch.patch": "(source: 'str', format: 'Format', definition: 'dict[str, Any]') -> 'str'",
+ "stockflow.report.chart_html": "(figure_html: 'Any', theme: 'Theme' = 'light') -> 'str'",
+ "stockflow.report.html_report": "(output: 'RunOutput', theme: 'Theme' = 'light', animate: 'bool' = True, equations: 'Sequence[Mapping[str, str]] | None' = None) -> 'str'",
+ "stockflow.report.static_report": "(output: 'RunOutput', charts: 'Sequence[str]', equations: 'Sequence[Mapping[str, str]] | None' = None) -> 'str'",
+ "stockflow.results.RunOutput": {
+  "save": "(self, folder: 'str | Path') -> 'Path'",
+  "__init__": "(meta: 'dict[str, Any]', tables: 'dict[str, pd.DataFrame]') -> None"
+ },
+ "stockflow.results.chart_specs": "(compiled: 'CompiledModel') -> 'list[dict[str, Any]]'",
+ "stockflow.results.expand_names": "(requested: 'Iterable[str]', available: 'Iterable[str]') -> 'list[str]'",
+ "stockflow.results.from_calibration": "(compiled: 'CompiledModel', result: 'CalibrationResult') -> 'RunOutput'",
+ "stockflow.results.from_discovery": "(compiled: 'CompiledModel', result: 'DiscoveryResult') -> 'RunOutput'",
+ "stockflow.results.from_forecast": "(compiled: 'CompiledModel', result: 'ForecastResult') -> 'RunOutput'",
+ "stockflow.results.from_information": "(compiled: 'CompiledModel', result: 'InformationResult') -> 'RunOutput'",
+ "stockflow.results.from_optimization": "(compiled: 'CompiledModel', result: 'OptimizationResult') -> 'RunOutput'",
+ "stockflow.results.from_policy": "(compiled: 'CompiledModel', result: 'PolicyResult') -> 'RunOutput'",
+ "stockflow.results.from_sensitivity": "(compiled: 'CompiledModel', result: 'SensitivityResult') -> 'RunOutput'",
+ "stockflow.results.from_simulations": "(compiled: 'CompiledModel', runs: 'list[SimulationResult]') -> 'RunOutput'",
+ "stockflow.results.from_tests": "(compiled: 'CompiledModel', result: 'TestReport') -> 'RunOutput'",
+ "stockflow.results.goal_unit": "(unit: 'str', reduce: 'str', time_unit: 'str') -> 'str'",
+ "stockflow.results.labels": "(output: 'RunOutput') -> 'Mapping[str, dict[str, str]]'",
+ "stockflow.results.map_specs": "(compiled: 'CompiledModel') -> 'list[dict[str, Any]]'",
+ "stockflow.results.maps_shown": "(output: 'RunOutput', names: 'Iterable[str]') -> 'list[dict[str, Any]]'",
+ "stockflow.results.payload": "(output: 'RunOutput', variables: 'Iterable[str] | None' = None, max_points: 'int | None' = None) -> 'dict[str, Any]'",
+ "stockflow.results.select_points": "(values: 'np.ndarray', limit: 'int') -> 'np.ndarray'",
+ "stockflow.results.variable_info": "(model: 'Model', ids: 'Iterable[str]') -> 'list[dict[str, str]]'",
+ "stockflow.runtime.make_table": "(xs: 'Sequence[float]', ys: 'Sequence[float]', mode: 'str', vector: 'bool') -> 'Table'",
+ "stockflow.schema.ArrayVariable": {
+  "label": "<class 'str'>",
+  "unit": "<class 'str'>",
+  "doc": "<class 'str'>",
+  "dims": "list[typing.Annotated[str, AfterValidator(func=<function _identifier>)]]"
+ },
+ "stockflow.schema.Attribute": {
+  "label": "<class 'str'>",
+  "unit": "<class 'str'>",
+  "doc": "<class 'str'>",
+  "initial": "<class 'str'>",
+  "rate": "typing.Optional[typing.Annotated[str, BeforeValidator(func=<function _expression>, json_schema_input_type=PydanticUndefined), FieldInfo(annotation=NoneType, required=True, metadata=[MinLen(min_length=1), MaxLen(max_length=10000)])]]",
+  "next": "typing.Optional[typing.Annotated[str, BeforeValidator(func=<function _expression>, json_schema_input_type=PydanticUndefined), FieldInfo(annotation=NoneType, required=True, metadata=[MinLen(min_length=1), MaxLen(max_length=10000)])]]"
+ },
+ "stockflow.schema.CalibrationSpec": {
+  "observations": "list[stockflow.schema.Observation]",
+  "parameters": "dict[typing.Annotated[str, AfterValidator(func=<function _reference>)], typing.Annotated[stockflow.schema.Uniform | stockflow.schema.Normal | stockflow.schema.LogNormal | stockflow.schema.Triangular, FieldInfo(annotation=NoneType, required=True, discriminator='distribution'), BeforeValidator(func=<function _default_distribution>, json_schema_input_type=PydanticUndefined)]]",
+  "samples": "<class 'int'>",
+  "seed": "<class 'int'>"
+ },
+ "stockflow.schema.Chart": {
+  "title": "<class 'str'>",
+  "kind": "typing.Literal['line', 'area', 'stacked', 'phase']",
+  "x": "<class 'str'>",
+  "y": "list[typing.Annotated[str, AfterValidator(func=<function _reference>)]]"
+ },
+ "stockflow.schema.Constant": {
+  "label": "<class 'str'>",
+  "unit": "<class 'str'>",
+  "doc": "<class 'str'>",
+  "dims": "list[typing.Annotated[str, AfterValidator(func=<function _identifier>)]]",
+  "value": "typing.Union[typing.Annotated[float, AfterValidator(func=<function _finite>)], list[typing.Any], dict[str, typing.Any]]",
+  "range": "typing.Optional[typing.Annotated[list[typing.Annotated[float, AfterValidator(func=<function _finite>)]], FieldInfo(annotation=NoneType, required=True, metadata=[MinLen(min_length=2), MaxLen(max_length=3)])]]"
+ },
+ "stockflow.schema.Constraint": {
+  "variable": "<class 'str'>",
+  "reduce": "typing.Literal['final', 'mean', 'min', 'max', 'integral']",
+  "min": "typing.Optional[typing.Annotated[float, AfterValidator(func=<function _finite>)]]",
+  "max": "typing.Optional[typing.Annotated[float, AfterValidator(func=<function _finite>)]]"
+ },
+ "stockflow.schema.Dashboard": {
+  "title": "<class 'str'>",
+  "charts": "list[str]",
+  "numbers": "list[typing.Annotated[str, AfterValidator(func=<function _reference>)]]",
+  "decisions": "list[typing.Annotated[str, AfterValidator(func=<function _reference>)]]",
+  "every": "typing.Optional[typing.Annotated[float, AfterValidator(func=<function _finite>), FieldInfo(annotation=NoneType, required=True, metadata=[Gt(gt=0)])]]"
+ },
+ "stockflow.schema.DataSeries": {
+  "label": "<class 'str'>",
+  "unit": "<class 'str'>",
+  "doc": "<class 'str'>",
+  "times": "list[typing.Annotated[float, AfterValidator(func=<function _finite>)]] | list[typing.Annotated[str, BeforeValidator(func=<function as_text>, json_schema_input_type=PydanticUndefined), AfterValidator(func=<function _date_text>)]]",
+  "values": "list[typing.Annotated[float, AfterValidator(func=<function _finite>)]]",
+  "mode": "typing.Literal['linear', 'hold', 'extrapolate']"
+ },
+ "stockflow.schema.Described": {
+  "label": "<class 'str'>",
+  "unit": "<class 'str'>",
+  "doc": "<class 'str'>"
+ },
+ "stockflow.schema.DiscoverySpec": {
+  "title": "<class 'str'>",
+  "outcome": "<class 'stockflow.schema.Constraint'>",
+  "parameters": "dict[typing.Annotated[str, AfterValidator(func=<function _reference>)], typing.Annotated[stockflow.schema.Uniform | stockflow.schema.Normal | stockflow.schema.LogNormal | stockflow.schema.Triangular, FieldInfo(annotation=NoneType, required=True, discriminator='distribution'), BeforeValidator(func=<function _default_distribution>, json_schema_input_type=PydanticUndefined)]]",
+  "set": "dict[typing.Annotated[str, AfterValidator(func=<function _reference>)], typing.Annotated[float, AfterValidator(func=<function _finite>)]]",
+  "runs": "<class 'int'>",
+  "seed": "<class 'int'>"
+ },
+ "stockflow.schema.ForecastSpec": {
+  "title": "<class 'str'>",
+  "calibration": "<class 'str'>",
+  "cutoffs": "list[typing.Union[typing.Annotated[float, AfterValidator(func=<function _finite>)], typing.Annotated[str, BeforeValidator(func=<function as_text>, json_schema_input_type=PydanticUndefined), AfterValidator(func=<function _date_text>)]]]",
+  "horizon": "typing.Optional[typing.Annotated[float, AfterValidator(func=<function _finite>), FieldInfo(annotation=NoneType, required=True, metadata=[Gt(gt=0)])]]"
+ },
+ "stockflow.schema.InformationSpec": {
+  "title": "<class 'str'>",
+  "options": "list[str]",
+  "objective": "<class 'stockflow.schema.Objective'>",
+  "uncertain": "dict[typing.Annotated[str, AfterValidator(func=<function _reference>)], typing.Annotated[stockflow.schema.Uniform | stockflow.schema.Normal | stockflow.schema.LogNormal | stockflow.schema.Triangular, FieldInfo(annotation=NoneType, required=True, discriminator='distribution'), BeforeValidator(func=<function _default_distribution>, json_schema_input_type=PydanticUndefined)]]",
+  "runs": "<class 'int'>",
+  "seed": "<class 'int'>"
+ },
+ "stockflow.schema.LogNormal": {
+  "distribution": "typing.Literal['lognormal']",
+  "mean": "<class 'float'>",
+  "sd": "<class 'float'>"
+ },
+ "stockflow.schema.Lookup": {
+  "label": "<class 'str'>",
+  "unit": "<class 'str'>",
+  "doc": "<class 'str'>",
+  "points": "list[typing.Annotated[list[typing.Annotated[float, AfterValidator(func=<function _finite>)]], FieldInfo(annotation=NoneType, required=True, metadata=[MinLen(min_length=2), MaxLen(max_length=2)])]]",
+  "mode": "typing.Literal['linear', 'hold', 'extrapolate']"
+ },
+ "stockflow.schema.Map": {
+  "title": "<class 'str'>",
+  "dimension": "<class 'str'>",
+  "places": "dict[typing.Annotated[str, AfterValidator(func=<function _identifier>)], typing.Annotated[list[typing.Annotated[float, AfterValidator(func=<function _finite>)]], FieldInfo(annotation=NoneType, required=True, metadata=[MinLen(min_length=2), MaxLen(max_length=2)])]]",
+  "shapes": "dict[typing.Annotated[str, AfterValidator(func=<function _identifier>)], list[typing.Annotated[list[typing.Annotated[list[typing.Annotated[float, AfterValidator(func=<function _finite>)]], FieldInfo(annotation=NoneType, required=True, metadata=[MinLen(min_length=2), MaxLen(max_length=2)])]], FieldInfo(annotation=NoneType, required=True, metadata=[MinLen(min_length=3)])]]]",
+  "coordinates": "typing.Literal['geographic', 'plane']",
+  "color": "<class 'str'>",
+  "size": "typing.Optional[typing.Annotated[str, AfterValidator(func=<function _reference>)]]",
+  "flows": "typing.Optional[typing.Annotated[str, AfterValidator(func=<function _reference>)]]"
+ },
+ "stockflow.schema.Model": {
+  "version": "typing.Literal[1]",
+  "name": "<class 'str'>",
+  "title": "<class 'str'>",
+  "description": "<class 'str'>",
+  "tags": "list[str]",
+  "time": "<class 'stockflow.schema.TimeSpec'>",
+  "seed": "<class 'int'>",
+  "dimensions": "dict[typing.Annotated[str, AfterValidator(func=<function _identifier>)], typing.Annotated[list[typing.Annotated[str, AfterValidator(func=<function _identifier>)]], FieldInfo(annotation=NoneType, required=True, metadata=[MinLen(min_length=1)])]]",
+  "constants": "dict[typing.Annotated[str, AfterValidator(func=<function _identifier>)], typing.Annotated[stockflow.schema.Constant, BeforeValidator(func=<function _shorthand.<locals>.expand>, json_schema_input_type=PydanticUndefined)]]",
+  "stocks": "dict[typing.Annotated[str, AfterValidator(func=<function _identifier>)], stockflow.schema.Stock]",
+  "flows": "dict[typing.Annotated[str, AfterValidator(func=<function _identifier>)], typing.Annotated[stockflow.schema.Variable, BeforeValidator(func=<function _shorthand.<locals>.expand>, json_schema_input_type=PydanticUndefined)]]",
+  "auxiliaries": "dict[typing.Annotated[str, AfterValidator(func=<function _identifier>)], typing.Annotated[stockflow.schema.Variable, BeforeValidator(func=<function _shorthand.<locals>.expand>, json_schema_input_type=PydanticUndefined)]]",
+  "lookups": "dict[typing.Annotated[str, AfterValidator(func=<function _identifier>)], typing.Annotated[stockflow.schema.Lookup, BeforeValidator(func=<function _shorthand.<locals>.expand>, json_schema_input_type=PydanticUndefined)]]",
+  "data": "dict[typing.Annotated[str, AfterValidator(func=<function _identifier>)], stockflow.schema.DataSeries]",
+  "scenarios": "dict[str, stockflow.schema.Scenario]",
+  "charts": "list[stockflow.schema.Chart]",
+  "sensitivity": "dict[str, stockflow.schema.SensitivitySpec]",
+  "optimization": "dict[str, stockflow.schema.OptimizationSpec]",
+  "calibration": "dict[str, stockflow.schema.CalibrationSpec]",
+  "policies": "dict[str, stockflow.schema.PolicySpec]",
+  "tests": "dict[str, typing.Annotated[stockflow.schema.ModelTest, BeforeValidator(func=<function _shorthand.<locals>.expand>, json_schema_input_type=PydanticUndefined)]]",
+  "templates": "dict[typing.Annotated[str, AfterValidator(func=<function _identifier>)], stockflow.schema.Template]",
+  "modules": "dict[typing.Annotated[str, AfterValidator(func=<function _identifier>)], stockflow.schema.Module]",
+  "agents": "dict[typing.Annotated[str, AfterValidator(func=<function _identifier>)], stockflow.schema.Population]",
+  "processes": "dict[typing.Annotated[str, AfterValidator(func=<function _identifier>)], stockflow.schema.Process]",
+  "forecasts": "dict[str, stockflow.schema.ForecastSpec]",
+  "discovery": "dict[str, stockflow.schema.DiscoverySpec]",
+  "information": "dict[str, stockflow.schema.InformationSpec]",
+  "rules": "dict[typing.Annotated[str, AfterValidator(func=<function _identifier>)], stockflow.schema.Rule]",
+  "maps": "dict[str, stockflow.schema.Map]",
+  "dashboards": "dict[str, stockflow.schema.Dashboard]",
+  "layout": "dict[typing.Annotated[str, AfterValidator(func=<function _reference>)], typing.Annotated[list[typing.Annotated[float, AfterValidator(func=<function _finite>)]], FieldInfo(annotation=NoneType, required=True, metadata=[MinLen(min_length=2), MaxLen(max_length=2)])]]"
+ },
+ "stockflow.schema.ModelTest": {
+  "title": "<class 'str'>",
+  "check": "<class 'str'>",
+  "scenario": "str | None",
+  "set": "dict[typing.Annotated[str, AfterValidator(func=<function _reference>)], typing.Annotated[float, AfterValidator(func=<function _finite>)]]",
+  "from_": "typing.Optional[typing.Annotated[float, AfterValidator(func=<function _finite>)]]",
+  "to": "typing.Optional[typing.Annotated[float, AfterValidator(func=<function _finite>)]]"
+ },
+ "stockflow.schema.Module": {
+  "use": "<class 'str'>",
+  "label": "<class 'str'>",
+  "inputs": "dict[typing.Annotated[str, AfterValidator(func=<function _identifier>)], typing.Annotated[str, BeforeValidator(func=<function _expression>, json_schema_input_type=PydanticUndefined), FieldInfo(annotation=NoneType, required=True, metadata=[MinLen(min_length=1), MaxLen(max_length=10000)])]]",
+  "set": "dict[typing.Annotated[str, AfterValidator(func=<function _identifier>)], typing.Annotated[float, AfterValidator(func=<function _finite>)]]"
+ },
+ "stockflow.schema.Network": {
+  "kind": "typing.Literal['random', 'small_world', 'scale_free']",
+  "degree": "<class 'int'>",
+  "rewiring": "<class 'float'>"
+ },
+ "stockflow.schema.Normal": {
+  "distribution": "typing.Literal['normal']",
+  "mean": "<class 'float'>",
+  "sd": "<class 'float'>",
+  "min": "typing.Optional[typing.Annotated[float, AfterValidator(func=<function _finite>)]]",
+  "max": "typing.Optional[typing.Annotated[float, AfterValidator(func=<function _finite>)]]"
+ },
+ "stockflow.schema.Objective": {
+  "variable": "<class 'str'>",
+  "goal": "typing.Literal['maximize', 'minimize']",
+  "reduce": "typing.Literal['final', 'mean', 'min', 'max', 'integral']",
+  "label": "<class 'str'>"
+ },
+ "stockflow.schema.Observation": {
+  "variable": "<class 'str'>",
+  "data": "<class 'str'>",
+  "error": "typing.Literal['normal', 'lognormal']",
+  "sd": "typing.Optional[typing.Annotated[float, AfterValidator(func=<function _finite>), FieldInfo(annotation=NoneType, required=True, metadata=[Gt(gt=0)])]]"
+ },
+ "stockflow.schema.OptimizationSpec": {
+  "goal": "typing.Literal['maximize', 'minimize', 'fit']",
+  "variable": "<class 'str'>",
+  "reduce": "typing.Literal['final', 'mean', 'min', 'max', 'integral']",
+  "data": "str | None",
+  "parameters": "dict[typing.Annotated[str, AfterValidator(func=<function _reference>)], typing.Annotated[list[typing.Annotated[float, AfterValidator(func=<function _finite>)]], FieldInfo(annotation=NoneType, required=True, metadata=[MinLen(min_length=2), MaxLen(max_length=2)])]]",
+  "max_evaluations": "<class 'int'>",
+  "seed": "<class 'int'>"
+ },
+ "stockflow.schema.PolicySpec": {
+  "objectives": "list[stockflow.schema.Objective]",
+  "constraints": "list[stockflow.schema.Constraint]",
+  "parameters": "dict[typing.Annotated[str, AfterValidator(func=<function _reference>)], typing.Annotated[list[typing.Annotated[float, AfterValidator(func=<function _finite>)]], FieldInfo(annotation=NoneType, required=True, metadata=[MinLen(min_length=2), MaxLen(max_length=2)])]]",
+  "uncertain": "dict[typing.Annotated[str, AfterValidator(func=<function _reference>)], typing.Annotated[stockflow.schema.Uniform | stockflow.schema.Normal | stockflow.schema.LogNormal | stockflow.schema.Triangular, FieldInfo(annotation=NoneType, required=True, discriminator='distribution'), BeforeValidator(func=<function _default_distribution>, json_schema_input_type=PydanticUndefined)]]",
+  "futures": "<class 'int'>",
+  "measure": "typing.Literal['mean', 'worst', 'p10']",
+  "population": "<class 'int'>",
+  "generations": "<class 'int'>",
+  "seed": "<class 'int'>"
+ },
+ "stockflow.schema.Population": {
+  "label": "<class 'str'>",
+  "unit": "<class 'str'>",
+  "doc": "<class 'str'>",
+  "count": "<class 'str'>",
+  "max_count": "<class 'int'>",
+  "attributes": "dict[typing.Annotated[str, AfterValidator(func=<function _identifier>)], typing.Annotated[stockflow.schema.Attribute, BeforeValidator(func=<function _shorthand.<locals>.expand>, json_schema_input_type=PydanticUndefined)]]",
+  "states": "list[typing.Annotated[str, AfterValidator(func=<function _identifier>)]]",
+  "initial_state": "typing.Union[typing.Annotated[str, AfterValidator(func=<function _identifier>)], dict[typing.Annotated[str, AfterValidator(func=<function _identifier>)], typing.Annotated[str, BeforeValidator(func=<function _expression>, json_schema_input_type=PydanticUndefined), FieldInfo(annotation=NoneType, required=True, metadata=[MinLen(min_length=1), MaxLen(max_length=10000)])]], NoneType]",
+  "transitions": "list[stockflow.schema.Transition]",
+  "arrivals": "typing.Optional[typing.Annotated[str, BeforeValidator(func=<function _expression>, json_schema_input_type=PydanticUndefined), FieldInfo(annotation=NoneType, required=True, metadata=[MinLen(min_length=1), MaxLen(max_length=10000)])]]",
+  "departures": "typing.Optional[typing.Annotated[str, BeforeValidator(func=<function _expression>, json_schema_input_type=PydanticUndefined), FieldInfo(annotation=NoneType, required=True, metadata=[MinLen(min_length=1), MaxLen(max_length=10000)])]]",
+  "network": "stockflow.schema.Network | None"
+ },
+ "stockflow.schema.Process": {
+  "label": "<class 'str'>",
+  "unit": "<class 'str'>",
+  "doc": "<class 'str'>",
+  "arrivals": "<class 'str'>",
+  "initial": "<class 'int'>",
+  "resources": "dict[typing.Annotated[str, AfterValidator(func=<function _identifier>)], typing.Annotated[str, BeforeValidator(func=<function _expression>, json_schema_input_type=PydanticUndefined), FieldInfo(annotation=NoneType, required=True, metadata=[MinLen(min_length=1), MaxLen(max_length=10000)])]]",
+  "stages": "list[stockflow.schema.Stage]",
+  "max_in_system": "<class 'int'>"
+ },
+ "stockflow.schema.Rule": {
+  "label": "<class 'str'>",
+  "unit": "<class 'str'>",
+  "doc": "<class 'str'>",
+  "when": "<class 'str'>",
+  "until": "typing.Optional[typing.Annotated[str, BeforeValidator(func=<function _expression>, json_schema_input_type=PydanticUndefined), FieldInfo(annotation=NoneType, required=True, metadata=[MinLen(min_length=1), MaxLen(max_length=10000)])]]",
+  "at_least": "<class 'str'>",
+  "set": "dict[typing.Annotated[str, AfterValidator(func=<function _reference>)], typing.Annotated[str, BeforeValidator(func=<function _expression>, json_schema_input_type=PydanticUndefined), FieldInfo(annotation=NoneType, required=True, metadata=[MinLen(min_length=1), MaxLen(max_length=10000)])]]"
+ },
+ "stockflow.schema.Scenario": {
+  "title": "<class 'str'>",
+  "description": "<class 'str'>",
+  "set": "dict[typing.Annotated[str, AfterValidator(func=<function _reference>)], typing.Annotated[float, AfterValidator(func=<function _finite>)]]"
+ },
+ "stockflow.schema.SensitivitySpec": {
+  "method": "typing.Literal['monte_carlo', 'sobol']",
+  "runs": "<class 'int'>",
+  "sampling": "typing.Literal['latin_hypercube', 'random']",
+  "seed": "<class 'int'>",
+  "parameters": "dict[typing.Annotated[str, AfterValidator(func=<function _reference>)], typing.Annotated[stockflow.schema.Uniform | stockflow.schema.Normal | stockflow.schema.LogNormal | stockflow.schema.Triangular, FieldInfo(annotation=NoneType, required=True, discriminator='distribution'), BeforeValidator(func=<function _default_distribution>, json_schema_input_type=PydanticUndefined)]]",
+  "outputs": "list[typing.Annotated[str, AfterValidator(func=<function _reference>)]]"
+ },
+ "stockflow.schema.Stage": {
+  "name": "<class 'str'>",
+  "duration": "<class 'str'>",
+  "resource": "typing.Optional[typing.Annotated[str, AfterValidator(func=<function _identifier>)]]",
+  "units": "<class 'int'>",
+  "patience": "typing.Optional[typing.Annotated[str, BeforeValidator(func=<function _expression>, json_schema_input_type=PydanticUndefined), FieldInfo(annotation=NoneType, required=True, metadata=[MinLen(min_length=1), MaxLen(max_length=10000)])]]",
+  "next": "dict[typing.Annotated[str, AfterValidator(func=<function _identifier>)], typing.Annotated[str, BeforeValidator(func=<function _expression>, json_schema_input_type=PydanticUndefined), FieldInfo(annotation=NoneType, required=True, metadata=[MinLen(min_length=1), MaxLen(max_length=10000)])]] | None"
+ },
+ "stockflow.schema.Stock": {
+  "label": "<class 'str'>",
+  "unit": "<class 'str'>",
+  "doc": "<class 'str'>",
+  "dims": "list[typing.Annotated[str, AfterValidator(func=<function _identifier>)]]",
+  "initial": "<class 'str'>",
+  "inflows": "list[typing.Annotated[str, AfterValidator(func=<function _reference>), AfterValidator(func=<function _identifier>)]]",
+  "outflows": "list[typing.Annotated[str, AfterValidator(func=<function _reference>), AfterValidator(func=<function _identifier>)]]",
+  "net_flow": "typing.Optional[typing.Annotated[str, BeforeValidator(func=<function _expression>, json_schema_input_type=PydanticUndefined), FieldInfo(annotation=NoneType, required=True, metadata=[MinLen(min_length=1), MaxLen(max_length=10000)])]]",
+  "non_negative": "<class 'bool'>",
+  "noise": "typing.Optional[typing.Annotated[str, BeforeValidator(func=<function _expression>, json_schema_input_type=PydanticUndefined), FieldInfo(annotation=NoneType, required=True, metadata=[MinLen(min_length=1), MaxLen(max_length=10000)])]]"
+ },
+ "stockflow.schema.Strict": {},
+ "stockflow.schema.Template": {
+  "doc": "<class 'str'>",
+  "inputs": "list[typing.Annotated[str, AfterValidator(func=<function _identifier>)]]",
+  "constants": "dict[typing.Annotated[str, AfterValidator(func=<function _identifier>)], typing.Annotated[stockflow.schema.Constant, BeforeValidator(func=<function _shorthand.<locals>.expand>, json_schema_input_type=PydanticUndefined)]]",
+  "stocks": "dict[typing.Annotated[str, AfterValidator(func=<function _identifier>)], stockflow.schema.Stock]",
+  "flows": "dict[typing.Annotated[str, AfterValidator(func=<function _identifier>)], typing.Annotated[stockflow.schema.Variable, BeforeValidator(func=<function _shorthand.<locals>.expand>, json_schema_input_type=PydanticUndefined)]]",
+  "auxiliaries": "dict[typing.Annotated[str, AfterValidator(func=<function _identifier>)], typing.Annotated[stockflow.schema.Variable, BeforeValidator(func=<function _shorthand.<locals>.expand>, json_schema_input_type=PydanticUndefined)]]",
+  "lookups": "dict[typing.Annotated[str, AfterValidator(func=<function _identifier>)], typing.Annotated[stockflow.schema.Lookup, BeforeValidator(func=<function _shorthand.<locals>.expand>, json_schema_input_type=PydanticUndefined)]]"
+ },
+ "stockflow.schema.TimeSpec": {
+  "start": "<class 'float'>",
+  "stop": "<class 'float'>",
+  "step": "<class 'float'>",
+  "save_step": "typing.Optional[typing.Annotated[float, AfterValidator(func=<function _finite>), FieldInfo(annotation=NoneType, required=True, metadata=[Gt(gt=0)])]]",
+  "unit": "<class 'str'>",
+  "method": "typing.Literal['euler', 'heun', 'rk4', 'rk45', 'stiff']",
+  "origin": "typing.Optional[typing.Annotated[str, BeforeValidator(func=<function as_text>, json_schema_input_type=PydanticUndefined), AfterValidator(func=<function _date_text>)]]"
+ },
+ "stockflow.schema.Transition": {
+  "from_": "<class 'str'>",
+  "to": "<class 'str'>",
+  "rate": "typing.Optional[typing.Annotated[str, BeforeValidator(func=<function _expression>, json_schema_input_type=PydanticUndefined), FieldInfo(annotation=NoneType, required=True, metadata=[MinLen(min_length=1), MaxLen(max_length=10000)])]]",
+  "when": "typing.Optional[typing.Annotated[str, BeforeValidator(func=<function _expression>, json_schema_input_type=PydanticUndefined), FieldInfo(annotation=NoneType, required=True, metadata=[MinLen(min_length=1), MaxLen(max_length=10000)])]]",
+  "after": "typing.Optional[typing.Annotated[str, BeforeValidator(func=<function _expression>, json_schema_input_type=PydanticUndefined), FieldInfo(annotation=NoneType, required=True, metadata=[MinLen(min_length=1), MaxLen(max_length=10000)])]]",
+  "set": "dict[typing.Annotated[str, AfterValidator(func=<function _identifier>)], typing.Annotated[str, BeforeValidator(func=<function _expression>, json_schema_input_type=PydanticUndefined), FieldInfo(annotation=NoneType, required=True, metadata=[MinLen(min_length=1), MaxLen(max_length=10000)])]]"
+ },
+ "stockflow.schema.Triangular": {
+  "distribution": "typing.Literal['triangular']",
+  "min": "<class 'float'>",
+  "mode": "<class 'float'>",
+  "max": "<class 'float'>"
+ },
+ "stockflow.schema.Uniform": {
+  "distribution": "typing.Literal['uniform']",
+  "min": "<class 'float'>",
+  "max": "<class 'float'>"
+ },
+ "stockflow.schema.Variable": {
+  "label": "<class 'str'>",
+  "unit": "<class 'str'>",
+  "doc": "<class 'str'>",
+  "dims": "list[typing.Annotated[str, AfterValidator(func=<function _identifier>)]]",
+  "equation": "<class 'str'>"
+ },
+ "stockflow.simulate.SimulationResult": {
+  "summary": "(self) -> 'pd.DataFrame'",
+  "__init__": "(name: 'str', title: 'str', frame: 'pd.DataFrame', parameters: 'dict[str, float]', time: 'TimeSpec') -> None"
+ },
+ "stockflow.simulate.check_size": "(time: 'TimeSpec', series: 'int') -> 'None'",
+ "stockflow.simulate.merge_constants": "(compiled: 'CompiledModel', overrides: 'Mapping[str, float] | None') -> 'dict[str, float]'",
+ "stockflow.simulate.override_time": "(time: 'TimeSpec', changes: 'Mapping[str, Any] | None') -> 'TimeSpec'",
+ "stockflow.simulate.run": "(compiled: 'CompiledModel', overrides: 'Mapping[str, float] | None' = None, *, time: 'TimeSpec | None' = None, seed: 'int | None' = None, name: 'str' = 'base', title: 'str' = '', progress: 'Progress | None' = None, include_hidden: 'bool' = False) -> 'SimulationResult'",
+ "stockflow.simulate.run_batch": "(compiled: 'CompiledModel', samples: 'Mapping[str, np.ndarray]', outputs: 'Sequence[str]', *, time: 'TimeSpec | None' = None, seed: 'int | None' = None, progress: 'Progress | None' = None, futures: 'int | None' = None) -> 'tuple[np.ndarray, np.ndarray]'",
+ "stockflow.simulate.run_scenarios": "(compiled: 'CompiledModel', names: 'Iterable[str] | None' = None, overrides: 'Mapping[str, float] | None' = None, *, time: 'TimeSpec | None' = None, seed: 'int | None' = None, progress: 'Progress | None' = None) -> 'list[SimulationResult]'",
+ "stockflow.simulate.time_limit": "(seconds: 'float') -> 'Progress'",
+ "stockflow.simulate.warm_up": "() -> 'None'",
+ "stockflow.simulate.with_decisions": "(compiled: 'CompiledModel', decisions: 'Mapping[str, Sequence[Sequence[float]]]', overrides: 'Mapping[str, float] | None' = None) -> 'CompiledModel'",
+ "stockflow.sparse.colour": "(rows: 'list[list[int]]') -> 'list[list[int]]'",
+ "stockflow.sparse.dependencies": "(compiled: 'CompiledModel') -> 'list[list[int]]'",
+ "stockflow.sparse.make_pattern": "(rows: 'list[list[int]]', dense: 'bool | None' = None) -> 'Pattern'",
+ "stockflow.sparse.no_pattern": "() -> 'Pattern'",
+ "stockflow.standalone.StoryPart": {
+  "__init__": "(block: 'dict[str, Any]', compiled: 'CompiledModel | None' = None, output: 'RunOutput | None' = None) -> None"
+ },
+ "stockflow.standalone.diagram": "(graph: 'CausalGraph', title: 'str') -> 'str'",
+ "stockflow.standalone.markdown": "(text: 'str') -> 'str'",
+ "stockflow.standalone.model_page": "(compiled: 'CompiledModel', theme: 'Theme | None' = None) -> 'str'",
+ "stockflow.standalone.story_page": "(title: 'str', description: 'str', blocks: 'Sequence[StoryPart]', theme: 'Theme | None' = None) -> 'str'",
+ "stockflow.symbolic.LatexWriter": {
+  "__init__": "(self, dims_of: 'Mapping[str, list[str]] | None' = None, bound: 'Sequence[str]' = ()) -> 'None'",
+  "condition": "(self, node: 'ast.expr') -> 'str'"
+ },
+ "stockflow.symbolic.classify": "(eigenvalues: 'np.ndarray', limit: 'float') -> 'tuple[list[complex], str]'",
+ "stockflow.symbolic.equations": "(compiled: 'CompiledModel') -> 'list[dict[str, str]]'",
+ "stockflow.symbolic.equilibria": "(compiled: 'CompiledModel', overrides: 'Mapping[str, float] | None' = None) -> 'dict[str, Any]'",
+ "stockflow.symbolic.function_latex": "(name: 'str') -> 'str'",
+ "stockflow.symbolic.import_latex": "(text: 'str', name: 'str' = 'imported') -> 'Model'",
+ "stockflow.symbolic.name_latex": "(name: 'str', index: 'Sequence[str]' = ()) -> 'str'",
+ "stockflow.symbolic.number_latex": "(value: 'float') -> 'str'",
+ "stockflow.symbolic.numeric_space": "(compiled: 'CompiledModel') -> 'dict[str, Any]'",
+ "stockflow.symbolic.stock_rate": "(stock: 'Stock') -> 'ast.expr'",
+ "stockflow.symbolic.terms": "(node: 'ast.expr') -> 'list[tuple[int, ast.expr]]'",
+ "stockflow.symbolic.to_sympy": "(node: 'ast.expr', symbol: 'Callable[[str], sympy.Expr]') -> 'sympy.Expr'",
+ "stockflow.symbolic.variable_latex": "(model: 'Model', name: 'str', item: 'object') -> 'str'",
+ "stockflow.symbolic.vector_code": "(compiled: 'CompiledModel', tree: 'ast.expr', resolve: 'Callable[[str], str]') -> 'str'",
+ "stockflow.symbolic.visible_owner": "(compiled: 'CompiledModel', node_id: 'str') -> 'str'",
+ "stockflow.tables.ImportOptions": {
+  "sheet": "str | None",
+  "time": "<class 'str'>",
+  "origin": "typing.Optional[typing.Annotated[str, BeforeValidator(func=<function as_text>, json_schema_input_type=PydanticUndefined), AfterValidator(func=<function _date_text>)]]",
+  "unit": "str | None",
+  "series": "list[stockflow.tables.SeriesOptions]",
+  "split": "str | None",
+  "missing": "typing.Literal['skip', 'zero', 'error']",
+  "duplicates": "typing.Literal['error', 'mean', 'sum', 'first', 'last']"
+ },
+ "stockflow.tables.SeriesOptions": {
+  "column": "<class 'str'>",
+  "name": "<class 'str'>",
+  "label": "str | None",
+  "unit": "str | None",
+  "factor": "<class 'float'>",
+  "offset": "<class 'float'>",
+  "mode": "typing.Optional[typing.Literal['linear', 'hold', 'extrapolate']]",
+  "split_value": "str | None"
+ },
+ "stockflow.tables.import_data": "(source: 'str', format: 'Format', content: 'bytes', filename: 'str', options: 'ImportOptions') -> 'dict[str, Any]'",
+ "stockflow.tables.preview": "(content: 'bytes', filename: 'str', sheet: 'str | None' = None) -> 'dict[str, Any]'",
+ "stockflow.units.Unit": {
+  "combine": "(self, other: 'Unit', sign: 'int') -> 'Unit'",
+  "__init__": "(powers: 'tuple[tuple[str, float], ...]', literal: 'bool' = False) -> None"
+ },
+ "stockflow.units.check_units": "(model: 'Model') -> 'list[Issue]'",
+ "stockflow.units.parse_unit": "(text: 'str') -> 'Unit | None'",
+ "stockflow.vensim.Conversion": {
+  "__init__": "(model: 'Model', warnings: 'list[str]' = <factory>) -> None"
+ },
+ "stockflow.vensim.convert": "(text: 'str', name: 'str') -> 'Conversion'",
+ "stockflow.vensim.convert_bytes": "(data: 'bytes', filename: 'str') -> 'Conversion'",
+ "stockflow.vensim.convert_file": "(path: 'str | Path') -> 'Conversion'",
+ "stockflow.vensim.decode": "(data: 'bytes') -> 'str'",
+ "stockflow_api.cache.Cache": {
+  "get": "(self, key: 'str') -> 'bytes | None'",
+  "set": "(self, key: 'str', value: 'bytes') -> 'None'",
+  "__init__": "(self, *args, **kwargs)"
+ },
+ "stockflow_api.cache.NoCache": {
+  "get": "(self, key: 'str') -> 'bytes | None'",
+  "set": "(self, key: 'str', value: 'bytes') -> 'None'"
+ },
+ "stockflow_api.cache.RedisCache": {
+  "__init__": "(self, client: 'redis.Redis', seconds: 'int') -> 'None'",
+  "get": "(self, key: 'str') -> 'bytes | None'",
+  "set": "(self, key: 'str', value: 'bytes') -> 'None'"
+ },
+ "stockflow_api.dependencies.Results": {
+  "__init__": "(self, limit: 'int') -> 'None'"
+ },
+ "stockflow_api.dependencies.found": "(row: 'dict[str, Any] | None', what: 'str') -> 'dict[str, Any]'",
+ "stockflow_api.dependencies.get_app_settings": "(request: 'Request') -> 'Settings'",
+ "stockflow_api.dependencies.get_cache": "(request: 'Request') -> 'Cache'",
+ "stockflow_api.dependencies.get_jobs": "(request: 'Request') -> 'Runner'",
+ "stockflow_api.dependencies.get_model": "(model_id: 'str', store: 'StoreDep') -> 'dict[str, Any]'",
+ "stockflow_api.dependencies.get_output": "(run: 'RunDep', store: 'StoreDep') -> 'RunOutput'",
+ "stockflow_api.dependencies.get_redis": "(request: 'Request') -> 'redis.Redis | None'",
+ "stockflow_api.dependencies.get_run": "(run_id: 'str', store: 'StoreDep') -> 'dict[str, Any]'",
+ "stockflow_api.dependencies.get_store": "(request: 'Request') -> 'Store'",
+ "stockflow_api.dependencies.get_story": "(story_id: 'str', store: 'StoreDep') -> 'dict[str, Any]'",
+ "stockflow_api.jobs.CeleryRunner": {
+  "__init__": "(self, store: 'Store', app: 'Celery', client: 'redis.Redis') -> 'None'",
+  "start": "(self) -> 'None'",
+  "submit": "(self, run_id: 'str') -> 'None'",
+  "maintain": "(self) -> 'None'",
+  "close": "(self) -> 'None'"
+ },
+ "stockflow_api.jobs.LocalRunner": {
+  "__init__": "(self, store: 'Store', settings: 'Settings') -> 'None'",
+  "start": "(self) -> 'None'",
+  "submit": "(self, run_id: 'str') -> 'None'",
+  "maintain": "(self) -> 'None'",
+  "close": "(self) -> 'None'"
+ },
+ "stockflow_api.jobs.QueueUnavailable": {},
+ "stockflow_api.jobs.Runner": {
+  "start": "(self) -> 'None'",
+  "submit": "(self, run_id: 'str') -> 'None'",
+  "maintain": "(self) -> 'None'",
+  "close": "(self) -> 'None'",
+  "__init__": "(self, *args, **kwargs)"
+ },
+ "stockflow_api.limits.BodyLimit": {
+  "__init__": "(self, app: 'ASGIApp', limit: 'int') -> 'None'"
+ },
+ "stockflow_api.limits.Turns": {
+  "__init__": "(self, working: 'int', waiting: 'int') -> 'None'"
+ },
+ "stockflow_api.main.create_app": "(settings: 'Settings | None' = None) -> 'FastAPI'",
+ "stockflow_api.main.serve": "() -> 'None'",
+ "stockflow_api.models.compiled": "(source: 'str', format: 'Format') -> 'CompiledModel'",
+ "stockflow_api.models.detail": "(row: 'dict[str, Any]') -> 'dict[str, Any]'",
+ "stockflow_api.models.equations": "(source: 'str', format: 'Format') -> 'list[dict[str, str]]'",
+ "stockflow_api.models.graph": "(source: 'str', format: 'Format') -> 'dict[str, Any]'",
+ "stockflow_api.models.load_examples": "(store: 'Store', folder: 'Path | None') -> 'int'",
+ "stockflow_api.models.row_for": "(model_id: 'str', source: 'str', format: 'Format', builtin: 'bool' = False) -> 'dict[str, Any]'",
+ "stockflow_api.models.with_title": "(source: 'str', format: 'Format', title: 'str') -> 'str'",
+ "stockflow_api.origin.OriginGuard": {
+  "__init__": "(self, app: 'ASGIApp', hosts: 'Collection[str]', origins: 'Collection[str]') -> 'None'",
+  "problem": "(self, method: 'str', headers: 'Headers') -> 'str | None'"
+ },
+ "stockflow_api.origin.host_name": "(address: 'str') -> 'str'",
+ "stockflow_api.origin.is_local": "(name: 'str') -> 'bool'",
+ "stockflow_api.responses.attachment": "(name: 'str') -> 'dict[str, str]'",
+ "stockflow_api.responses.page": "(text: 'str', name: 'str') -> 'Response'",
+ "stockflow_api.schemas.ChartBlock": {
+  "kind": "typing.Literal['chart']",
+  "run_id": "<class 'str'>",
+  "chart": "str | None",
+  "variables": "list[str]",
+  "datasets": "list[str]",
+  "caption": "<class 'str'>"
+ },
+ "stockflow_api.schemas.Counts": {
+  "stocks": "<class 'int'>",
+  "flows": "<class 'int'>",
+  "auxiliaries": "<class 'int'>",
+  "constants": "<class 'int'>",
+  "lookups": "<class 'int'>"
+ },
+ "stockflow_api.schemas.DataImportBody": {
+  "source": "<class 'str'>",
+  "format": "typing.Literal['yaml', 'toml', 'json']",
+  "options": "<class 'stockflow.tables.ImportOptions'>"
+ },
+ "stockflow_api.schemas.DiagramBlock": {
+  "kind": "typing.Literal['diagram']",
+  "run_id": "<class 'str'>",
+  "caption": "<class 'str'>"
+ },
+ "stockflow_api.schemas.Document": {
+  "source": "<class 'str'>",
+  "format": "typing.Literal['yaml', 'toml', 'json']"
+ },
+ "stockflow_api.schemas.Equation": {
+  "id": "<class 'str'>",
+  "label": "<class 'str'>",
+  "kind": "<class 'str'>",
+  "unit": "<class 'str'>",
+  "doc": "<class 'str'>",
+  "text": "<class 'str'>",
+  "latex": "<class 'str'>"
+ },
+ "stockflow_api.schemas.Equations": {
+  "equations": "list[stockflow_api.schemas.Equation]"
+ },
+ "stockflow_api.schemas.Graph": {
+  "nodes": "list[stockflow_api.schemas.GraphNode]",
+  "edges": "list[stockflow_api.schemas.GraphEdge]",
+  "loops": "list[stockflow_api.schemas.GraphLoop]"
+ },
+ "stockflow_api.schemas.GraphEdge": {
+  "source": "<class 'str'>",
+  "target": "<class 'str'>",
+  "type": "typing.Literal['flow', 'influence']",
+  "polarity": "typing.Literal['+', '-', '?']"
+ },
+ "stockflow_api.schemas.GraphLoop": {
+  "nodes": "list[str]",
+  "polarity": "typing.Literal['R', 'B', '?']"
+ },
+ "stockflow_api.schemas.GraphNode": {
+  "id": "<class 'str'>",
+  "label": "<class 'str'>",
+  "kind": "<class 'str'>",
+  "unit": "<class 'str'>",
+  "doc": "<class 'str'>",
+  "equation": "<class 'str'>",
+  "x": "float | None",
+  "y": "float | None"
+ },
+ "stockflow_api.schemas.Health": {
+  "status": "typing.Literal['ok']",
+  "version": "<class 'str'>"
+ },
+ "stockflow_api.schemas.ImportResult": {
+  "source": "<class 'str'>",
+  "format": "typing.Literal['yaml', 'toml', 'json']",
+  "warnings": "list[str]"
+ },
+ "stockflow_api.schemas.LatexBody": {
+  "text": "<class 'str'>",
+  "name": "<class 'str'>"
+ },
+ "stockflow_api.schemas.LiveRequest": {
+  "source": "<class 'str'>",
+  "format": "typing.Literal['yaml', 'toml', 'json']",
+  "scenarios": "typing.Optional[typing.Annotated[list[str], FieldInfo(annotation=NoneType, required=True, metadata=[MaxLen(max_length=10)])]]",
+  "overrides": "dict[str, float]",
+  "time": "stockflow_api.schemas.TimeOverrides | None",
+  "variables": "list[str] | None",
+  "max_points": "<class 'int'>",
+  "decisions": "dict[str, typing.Annotated[list[tuple[float, float]], FieldInfo(annotation=NoneType, required=True, metadata=[MaxLen(max_length=1000)])]]"
+ },
+ "stockflow_api.schemas.MapBlock": {
+  "kind": "typing.Literal['map']",
+  "run_id": "<class 'str'>",
+  "map": "<class 'str'>",
+  "dataset": "<class 'str'>",
+  "caption": "<class 'str'>"
+ },
+ "stockflow_api.schemas.ModelDetail": {
+  "id": "<class 'str'>",
+  "name": "<class 'str'>",
+  "title": "<class 'str'>",
+  "description": "<class 'str'>",
+  "tags": "list[str]",
+  "builtin": "<class 'bool'>",
+  "format": "typing.Literal['yaml', 'toml', 'json']",
+  "created_at": "<class 'str'>",
+  "updated_at": "<class 'str'>",
+  "counts": "<class 'stockflow_api.schemas.Counts'>",
+  "source": "<class 'str'>",
+  "definition": "dict[str, typing.Any]",
+  "problems": "list[stockflow_api.schemas.ValidationIssue]"
+ },
+ "stockflow_api.schemas.ModelSummary": {
+  "id": "<class 'str'>",
+  "name": "<class 'str'>",
+  "title": "<class 'str'>",
+  "description": "<class 'str'>",
+  "tags": "list[str]",
+  "builtin": "<class 'bool'>",
+  "format": "typing.Literal['yaml', 'toml', 'json']",
+  "created_at": "<class 'str'>",
+  "updated_at": "<class 'str'>",
+  "counts": "<class 'stockflow_api.schemas.Counts'>"
+ },
+ "stockflow_api.schemas.NumbersBlock": {
+  "kind": "typing.Literal['numbers']",
+  "run_id": "<class 'str'>",
+  "variables": "list[str]",
+  "dataset": "<class 'str'>",
+  "caption": "<class 'str'>"
+ },
+ "stockflow_api.schemas.PatchRequest": {
+  "source": "<class 'str'>",
+  "format": "typing.Literal['yaml', 'toml', 'json']",
+  "definition": "dict[str, typing.Any]"
+ },
+ "stockflow_api.schemas.Readiness": {
+  "ready": "<class 'bool'>",
+  "database": "<class 'bool'>",
+  "queue": "typing.Literal['local', 'celery']",
+  "redis": "bool | None",
+  "documents": "list[typing.Literal['pdf', 'docx']]"
+ },
+ "stockflow_api.schemas.Run": {
+  "id": "<class 'str'>",
+  "model_id": "<class 'str'>",
+  "model_title": "<class 'str'>",
+  "kind": "typing.Literal['simulate', 'sensitivity', 'optimize', 'calibrate', 'policy', 'test', 'forecast', 'discover', 'information']",
+  "name": "<class 'str'>",
+  "status": "typing.Literal['queued', 'running', 'succeeded', 'failed', 'cancelled']",
+  "progress": "<class 'float'>",
+  "message": "<class 'str'>",
+  "error": "str | None",
+  "request": "dict[str, typing.Any]",
+  "created_at": "<class 'str'>",
+  "started_at": "str | None",
+  "finished_at": "str | None",
+  "duration_ms": "int | None"
+ },
+ "stockflow_api.schemas.RunDocument": {
+  "source": "<class 'str'>",
+  "format": "typing.Literal['yaml', 'toml', 'json']",
+  "definition": "dict[str, typing.Any]",
+  "graph": "<class 'stockflow_api.schemas.Graph'>"
+ },
+ "stockflow_api.schemas.RunRequest": {
+  "model_id": "<class 'str'>",
+  "kind": "typing.Literal['simulate', 'sensitivity', 'optimize', 'calibrate', 'policy', 'test', 'forecast', 'discover', 'information']",
+  "name": "<class 'str'>",
+  "scenarios": "typing.Optional[typing.Annotated[list[str], FieldInfo(annotation=NoneType, required=True, metadata=[MaxLen(max_length=50)])]]",
+  "overrides": "dict[str, float]",
+  "time": "stockflow_api.schemas.TimeOverrides | None",
+  "seed": "typing.Optional[typing.Annotated[int, FieldInfo(annotation=NoneType, required=True, metadata=[Ge(ge=0)])]]",
+  "sensitivity": "str | stockflow.schema.SensitivitySpec | None",
+  "optimization": "str | stockflow.schema.OptimizationSpec | None",
+  "calibration": "str | stockflow.schema.CalibrationSpec | None",
+  "policy": "str | stockflow.schema.PolicySpec | None",
+  "forecast": "str | stockflow.schema.ForecastSpec | None",
+  "discovery": "str | stockflow.schema.DiscoverySpec | None",
+  "information": "str | stockflow.schema.InformationSpec | None",
+  "decisions": "dict[str, typing.Annotated[list[tuple[float, float]], FieldInfo(annotation=NoneType, required=True, metadata=[MaxLen(max_length=1000)])]]"
+ },
+ "stockflow_api.schemas.SlidersBlock": {
+  "kind": "typing.Literal['sliders']",
+  "run_id": "<class 'str'>",
+  "constants": "list[str]",
+  "variables": "list[str]",
+  "caption": "<class 'str'>"
+ },
+ "stockflow_api.schemas.SourceBody": {
+  "source": "<class 'str'>",
+  "format": "typing.Literal['yaml', 'toml', 'json']"
+ },
+ "stockflow_api.schemas.Story": {
+  "id": "<class 'str'>",
+  "title": "<class 'str'>",
+  "description": "<class 'str'>",
+  "blocks": "list[typing.Annotated[stockflow_api.schemas.TextBlock | stockflow_api.schemas.ChartBlock | stockflow_api.schemas.NumbersBlock | stockflow_api.schemas.SlidersBlock | stockflow_api.schemas.MapBlock | stockflow_api.schemas.DiagramBlock, FieldInfo(annotation=NoneType, required=True, discriminator='kind')]]",
+  "created_at": "<class 'str'>",
+  "updated_at": "<class 'str'>",
+  "runs": "dict[str, stockflow_api.schemas.Run]"
+ },
+ "stockflow_api.schemas.StoryBody": {
+  "title": "<class 'str'>",
+  "description": "<class 'str'>",
+  "blocks": "list[typing.Annotated[stockflow_api.schemas.TextBlock | stockflow_api.schemas.ChartBlock | stockflow_api.schemas.NumbersBlock | stockflow_api.schemas.SlidersBlock | stockflow_api.schemas.MapBlock | stockflow_api.schemas.DiagramBlock, FieldInfo(annotation=NoneType, required=True, discriminator='kind')]]"
+ },
+ "stockflow_api.schemas.StorySummary": {
+  "id": "<class 'str'>",
+  "title": "<class 'str'>",
+  "description": "<class 'str'>",
+  "blocks": "<class 'int'>",
+  "created_at": "<class 'str'>",
+  "updated_at": "<class 'str'>"
+ },
+ "stockflow_api.schemas.Strict": {},
+ "stockflow_api.schemas.TextBlock": {
+  "kind": "typing.Literal['text']",
+  "markdown": "<class 'str'>"
+ },
+ "stockflow_api.schemas.TimeOverrides": {
+  "start": "float | None",
+  "stop": "float | None",
+  "step": "float | None",
+  "save_step": "float | None",
+  "method": "str | None"
+ },
+ "stockflow_api.schemas.ValidationIssue": {
+  "path": "<class 'str'>",
+  "message": "<class 'str'>"
+ },
+ "stockflow_api.schemas.ValidationResult": {
+  "valid": "<class 'bool'>",
+  "errors": "list[stockflow_api.schemas.ValidationIssue]",
+  "warnings": "list[stockflow_api.schemas.ValidationIssue]"
+ },
+ "stockflow_api.schemas.Version": {
+  "number": "<class 'int'>",
+  "created_at": "<class 'str'>",
+  "title": "<class 'str'>",
+  "format": "typing.Literal['yaml', 'toml', 'json']"
+ },
+ "stockflow_api.schemas.VersionDetail": {
+  "number": "<class 'int'>",
+  "created_at": "<class 'str'>",
+  "title": "<class 'str'>",
+  "format": "typing.Literal['yaml', 'toml', 'json']",
+  "source": "<class 'str'>"
+ },
+ "stockflow_api.settings.Settings": {
+  "data_dir": "<class 'pathlib._local.Path'>",
+  "redis_url": "str | None",
+  "workers": "<class 'int'>",
+  "run_timeout_seconds": "<class 'float'>",
+  "examples_dir": "pathlib._local.Path | None",
+  "host": "<class 'str'>",
+  "port": "<class 'int'>",
+  "max_queued_runs": "<class 'int'>",
+  "max_upload_bytes": "<class 'int'>",
+  "cache_seconds": "<class 'int'>",
+  "cors_origins": "list[str]",
+  "allowed_hosts": "list[str]"
+ },
+ "stockflow_api.settings.get_settings": "() -> 'Settings'",
+ "stockflow_api.stories.check_story": "(story: 'StoryBody', find: 'Find') -> 'None'",
+ "stockflow_api.stories.shown_runs": "(blocks: 'list[dict[str, Any]]') -> 'list[str]'",
+ "stockflow_jobs.execution.decided": "(compiled: 'CompiledModel', decisions: 'dict[str, Any] | None', overrides: 'dict[str, float] | None') -> 'tuple[CompiledModel, dict[str, float]]'",
+ "stockflow_jobs.execution.execute": "(run_id: 'str', data_dir: 'str', timeout: 'float') -> 'None'",
+ "stockflow_jobs.execution.join_pool": "() -> 'None'",
+ "stockflow_jobs.execution.ready": "() -> 'None'",
+ "stockflow_jobs.execution.resolve": "(compiled: 'CompiledModel', request: 'dict[str, Any]') -> 'tuple[TimeSpec, Any]'",
+ "stockflow_jobs.execution.warm_up": "() -> 'None'",
+ "stockflow_jobs.execution.warm_up_in_background": "() -> 'None'",
+ "stockflow_jobs.queue.make_celery": "(redis_url: 'str', run_timeout_seconds: 'float', *, answer_seconds: 'float | None' = None) -> 'Celery'",
+ "stockflow_jobs.settings.JobSettings": {
+  "data_dir": "<class 'pathlib._local.Path'>",
+  "redis_url": "str | None",
+  "workers": "<class 'int'>",
+  "run_timeout_seconds": "<class 'float'>"
+ },
+ "stockflow_jobs.store.InUse": {},
+ "stockflow_jobs.store.Missing": {},
+ "stockflow_jobs.store.Store": {
+  "__init__": "(self, folder: 'Path') -> 'None'",
+  "prepare": "(self) -> 'None'",
+  "connect": "(self) -> 'Iterator[sqlite3.Connection]'",
+  "run_folder": "(self, run_id: 'str') -> 'Path'",
+  "save_model": "(self, row: 'dict[str, Any]', *, existing: 'bool' = False) -> 'bool'",
+  "models": "(self) -> 'list[dict[str, Any]]'",
+  "model": "(self, model_id: 'str') -> 'dict[str, Any] | None'",
+  "versions": "(self, model_id: 'str') -> 'list[dict[str, Any]]'",
+  "version": "(self, model_id: 'str', number: 'int') -> 'dict[str, Any] | None'",
+  "delete_model": "(self, model_id: 'str') -> 'None'",
+  "add_run": "(self, row: 'dict[str, Any]') -> 'None'",
+  "run": "(self, run_id: 'str') -> 'dict[str, Any] | None'",
+  "runs": "(self, model_id: 'str | None', limit: 'int') -> 'list[dict[str, Any]]'",
+  "active_runs": "(self, *statuses: 'str') -> 'list[str]'",
+  "waiting_runs": "(self, seconds: 'float') -> 'list[str]'",
+  "start_run": "(self, run_id: 'str') -> 'bool'",
+  "beat": "(self, run_id: 'str') -> 'None'",
+  "fail_abandoned": "(self, silent_seconds: 'float') -> 'list[str]'",
+  "report": "(self, run_id: 'str', progress: 'float', message: 'str') -> 'bool'",
+  "finish_run": "(self, run_id: 'str', status: 'str', message: 'str', error: 'str | None' = None) -> 'bool'",
+  "request_cancel": "(self, run_id: 'str') -> 'None'",
+  "delete_run": "(self, run_id: 'str') -> 'None'",
+  "save_story": "(self, row: 'dict[str, Any]', run_ids: 'Iterable[str]', *, existing: 'bool' = False) -> 'bool'",
+  "stories": "(self) -> 'list[dict[str, Any]]'",
+  "story": "(self, story_id: 'str') -> 'dict[str, Any] | None'",
+  "delete_story": "(self, story_id: 'str') -> 'None'"
+ },
+ "stockflow_jobs.store.now": "(seconds_ago: 'float' = 0) -> 'str'",
+ "stockflow_worker.main.arguments": "(settings: 'JobSettings', platform: 'str' = 'win32') -> 'list[str]'",
+ "stockflow_worker.main.create_worker": "(settings: 'JobSettings') -> 'Celery'",
+ "stockflow_worker.main.main": "() -> 'None'"
+}

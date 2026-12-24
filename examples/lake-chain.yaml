@@ -1,0 +1,39 @@
+# One template used three times.
+version: 1
+name: lake-chain
+title: Chain of lakes
+description: A pollutant enters the first of three lakes and is washed through the chain.
+tags: [environment, modules]
+time: {start: 0, stop: 60, step: 0.25, unit: year, method: rk4}
+
+constants:
+  spill: {value: 10, unit: tonne/year, range: [0, 50, 1]}
+  spill_end: {value: 10, unit: year, range: [1, 30, 1]}
+
+templates:
+  lake:
+    doc: A well mixed lake
+    inputs: [inflow]
+    constants:
+      residence_time: {value: 5, unit: year, range: [0.5, 30, 0.5]}
+      decay: {value: 0.02, unit: 1/year}
+    stocks:
+      pollutant: {initial: 0, inflows: [entering], outflows: [leaving, decaying], unit: tonne}
+    flows:
+      entering: {equation: inflow, unit: tonne/year}
+      leaving: {equation: pollutant / residence_time, unit: tonne/year}
+      decaying: {equation: pollutant * decay, unit: tonne/year}
+
+modules:
+  upper: {use: lake, label: Upper lake, inputs: {inflow: "spill * (1 - step(1, spill_end))"}}
+  middle: {use: lake, label: Middle lake, inputs: {inflow: upper.leaving}, set: {residence_time: 10}}
+  lower: {use: lake, label: Lower lake, inputs: {inflow: middle.leaving}, set: {residence_time: 3}}
+
+stocks:
+  sea: {inflows: [lower.leaving], unit: tonne, label: Washed into the sea}
+auxiliaries:
+  in_lakes: {equation: upper.pollutant + middle.pollutant + lower.pollutant, unit: tonne}
+
+charts:
+  - {title: Pollutant in each lake, y: [upper.pollutant, middle.pollutant, lower.pollutant]}
+  - {title: Where it is, y: [in_lakes, sea]}

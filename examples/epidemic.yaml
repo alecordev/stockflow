@@ -1,0 +1,102 @@
+version: 1
+name: epidemic
+title: Epidemic with waning immunity
+description: >-
+  SIR model with vaccination and loss of immunity. Compare distancing and vaccination policies, see
+  how uncertain infectivity spreads outcomes, or calibrate the model to case counts.
+tags: [health, epidemic, calibration]
+time: {start: 0, stop: 200, step: 0.25, save_step: 0.5, unit: day, method: rk4}
+constants:
+  population: {value: 10000, unit: person}
+  initial_infected: {value: 10, unit: person}
+  contact_rate: {value: 8, unit: contact/(person*day), doc: Contacts per person each day., range: [0, 20, 0.5]}
+  infectivity: {value: 0.04, unit: person/contact, doc: Chance that a contact transmits the disease., range: [0, 0.2, 0.005]}
+  illness_duration: {value: 8, unit: day, range: [1, 30, 1]}
+  immunity_duration: {value: 180, unit: day, range: [30, 1000, 10]}
+  vaccination_fraction: {value: 0, unit: 1/day, doc: Share of susceptible people vaccinated daily., range: [0, 0.05, 0.001]}
+  distancing_start: {value: 30, unit: day, range: [0, 200, 1]}
+  distancing_effect: {value: 0, unit: dimensionless, doc: Cut in contacts once distancing starts., range: [0, 1, 0.05]}
+stocks:
+  susceptible: {initial: population - initial_infected, inflows: [immunity_loss], outflows: [infection, vaccination], unit: person}
+  infected: {initial: initial_infected, inflows: [infection], outflows: [recovery], unit: person}
+  immune: {initial: 0, inflows: [recovery, vaccination], outflows: [immunity_loss], unit: person}
+flows:
+  infection: {equation: contacts * infectivity * infected * susceptible / population, unit: person/day}
+  recovery: {equation: infected / illness_duration, unit: person/day}
+  vaccination: {equation: vaccination_fraction * susceptible, unit: person/day}
+  immunity_loss: {equation: immune / immunity_duration, unit: person/day}
+auxiliaries:
+  contacts:
+    equation: contact_rate * (1 - step(distancing_effect, distancing_start))
+    unit: contact/(person*day)
+  reproduction_number:
+    equation: contacts * infectivity * illness_duration * susceptible / population
+    unit: dimensionless
+    doc: New infections caused by one infected person. The epidemic grows while it exceeds one.
+data:
+  reported_cases:
+    doc: Synthetic observations for the calibration example (not real case counts).
+    unit: person
+    times: [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80]
+    values: [10, 32, 95, 290, 810, 1890, 3190, 3620, 3150, 2430, 1810, 1010, 640, 480]
+scenarios:
+  distancing: {title: Distancing, description: Contacts fall 60% from day 20., set: {distancing_effect: 0.6, distancing_start: 20}}
+  vaccination: {title: Vaccination, description: 1% of susceptible people are vaccinated daily., set: {vaccination_fraction: 0.01}}
+charts:
+  - {title: Population by state, kind: stacked, y: [susceptible, infected, immune]}
+  - {title: Infected, y: [infected]}
+  - {title: Reproduction number, y: [reproduction_number]}
+sensitivity:
+  transmission:
+    runs: 500
+    parameters:
+      contact_rate: {distribution: triangular, min: 5, mode: 8, max: 12}
+      infectivity: {distribution: normal, mean: 0.04, sd: 0.006, min: 0.02, max: 0.06}
+      illness_duration: {min: 6, max: 10}
+    outputs: [infected, immune]
+optimization:
+  calibrate:
+    goal: fit
+    variable: infected
+    data: reported_cases
+    parameters: {infectivity: [0.01, 0.1], illness_duration: [3, 20]}
+    max_evaluations: 400
+calibration:
+  transmission:
+    observations: [{variable: infected, data: reported_cases, error: lognormal}]
+    parameters:
+      infectivity: {min: 0.01, max: 0.1}
+      illness_duration: {distribution: normal, mean: 8, sd: 2, min: 3, max: 20}
+    samples: 4000
+policies:
+  distancing:
+    objectives:
+      - {variable: infected, goal: minimize, reduce: max, label: Peak of infected}
+      - {variable: contacts, goal: maximize, reduce: mean, label: Contacts kept}
+    parameters: {distancing_effect: [0, 0.9], distancing_start: [0, 60]}
+    uncertain: {infectivity: {min: 0.03, max: 0.05}}
+    futures: 30
+    measure: p10
+tests:
+  people_are_conserved: abs(susceptible + infected + immune - population) < 0.001
+  no_transmission: {title: Without transmission nobody falls ill, set: {infectivity: 0}, check: infected <= initial_infected}
+layout:
+  susceptible: [160, 200]
+  infection: [310, 200]
+  infected: [460, 200]
+  recovery: [610, 200]
+  immune: [760, 200]
+  vaccination: [460, 60]
+  immunity_loss: [460, 380]
+  contacts: [310, 340]
+  contact_rate: [170, 420]
+  distancing_start: [170, 490]
+  distancing_effect: [330, 490]
+  infectivity: [170, 340]
+  population: [310, 60]
+  initial_infected: [600, 60]
+  illness_duration: [610, 320]
+  immunity_duration: [760, 380]
+  vaccination_fraction: [760, 60]
+  reproduction_number: [520, 470]
+  reported_cases: [760, 480]

@@ -1,0 +1,26 @@
+# Flower alone: docker compose -f apps/flower/docker-compose.yml up --build
+name: stockflow-flower
+services:
+  flower:
+    build:
+      context: ../..
+      dockerfile: apps/flower/Dockerfile
+    image: stockflow-flower
+    ports: ["127.0.0.1:${FLOWER_PORT:-5555}:5555"]
+    environment:
+      CELERY_BROKER_URL: ${CELERY_BROKER_URL:-redis://redis:6379/0}
+      FLOWER_BASIC_AUTH: # user:password, taken from .env when it is there
+    init: true
+    read_only: true
+    tmpfs: ["/tmp:mode=1777,size=1g"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 512
+    restart: unless-stopped
+    logging: {driver: json-file, options: {max-size: 10m, max-file: "3"}}
+
+# Attached to the network of the running stack (see docker-compose.yml in the root).
+networks:
+  default:
+    name: stockflow_default
+    external: true

@@ -1,0 +1,53 @@
+# Individuals and stocks together. Compare with epidemic.yaml, where everybody meets everybody.
+version: 1
+name: contagion-network
+title: Contagion in a network
+description: >-
+  An infection spreads between 2,000 individuals who only meet their neighbours. Hospital beds are a
+  stock that the health service expands when it sees many cases.
+tags: [health, agents, network]
+time: {start: 0, stop: 120, step: 0.25, save_step: 1, unit: day}
+
+constants:
+  infectivity: {value: 0.06, unit: 1/day, doc: Chance per day of catching it from one infected neighbour, range: [0, 0.2, 0.005]}
+  illness_duration: {value: 9, unit: day, range: [2, 20, 1]}
+  hospital_fraction: {value: 0.15, unit: dimensionless, doc: Share of the infected who need a bed}
+  normal_beds: {value: 20, unit: bed}
+  expansion_time: {value: 14, unit: day, doc: Time needed to open beds, range: [2, 60, 1]}
+
+agents:
+  person:
+    label: Person
+    unit: people
+    count: 2000
+    states: [susceptible, infected, recovered]
+    initial_state: {susceptible: 0.995, infected: 0.005}
+    transitions:
+      - {from: susceptible, to: infected, rate: infectivity * neighbors_infected}
+      - {from: infected, to: recovered, after: random_exponential(illness_duration)}
+    network: {kind: small_world, degree: 8, rewiring: 0.1}
+
+stocks:
+  beds: {initial: normal_beds, net_flow: opening, unit: bed, label: Hospital beds}
+flows:
+  opening: {equation: "(max(needed_beds, normal_beds) - beds) / expansion_time", unit: bed/day}
+auxiliaries:
+  needed_beds: hospital_fraction * person.infected
+  shortage: {equation: "max(needed_beds - beds, 0)", label: Patients without a bed}
+
+scenarios:
+  distancing: {title: Fewer contacts, set: {infectivity: 0.03}}
+
+charts:
+  - {title: People, kind: stacked, y: [person.susceptible, person.infected, person.recovered]}
+  - {title: Hospital, y: [beds, needed_beds, shortage]}
+
+tests:
+  nobody_is_lost: person.susceptible + person.infected + person.recovered == person.count
+  no_infection_without_contact:
+    title: Without infectivity the disease dies out
+    set: {infectivity: 0}
+    check: person.infected <= 10
+
+layout:
+  person: [420, 120]

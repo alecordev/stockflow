@@ -1,0 +1,18 @@
+[project]
+name = "stockflow-worker"
+version = "0.1.0"
+description = "Celery worker that executes Stockflow runs"
+readme = "README.md"
+requires-python = ">=3.13"
+license = "Apache-2.0"
+dependencies = ["stockflow-jobs"]
+
+[project.scripts]
+stockflow-worker = "stockflow_worker.main:main"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/stockflow_worker"]

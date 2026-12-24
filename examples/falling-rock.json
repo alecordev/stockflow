@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "name": "falling-rock",
+  "title": "Falling rock with drag",
+  "description": "A rock falls through air until drag balances gravity. Uses the adaptive integrator.",
+  "tags": ["physics", "beginner"],
+  "time": {"start": 0, "stop": 20, "step": 0.1, "unit": "second", "method": "rk45"},
+  "constants": {
+    "gravity": {"value": 9.81, "unit": "meter/(second*second)", "range": [1, 25, 0.1]},
+    "mass": {"value": 2, "unit": "kilogram", "range": [0.1, 20, 0.1]},
+    "drag_coefficient": {"value": 0.01, "unit": "kilogram/meter", "range": [0.001, 0.1, 0.001]}
+  },
+  "stocks": {
+    "distance": {"initial": 0, "inflows": ["falling"], "unit": "meter"},
+    "velocity": {"initial": 0, "inflows": ["acceleration"], "unit": "meter/second"}
+  },
+  "flows": {
+    "falling": {"equation": "velocity", "unit": "meter/second"},
+    "acceleration": {"equation": "gravity - drag_coefficient * velocity ** 2 / mass", "unit": "meter/(second*second)"}
+  },
+  "auxiliaries": {
+    "terminal_velocity": {"equation": "sqrt(gravity * mass / drag_coefficient)", "unit": "meter/second"}
+  },
+  "scenarios": {
+    "moon": {"title": "On the Moon", "set": {"gravity": 1.62}},
+    "heavy": {"title": "Heavy rock", "set": {"mass": 10}}
+  },
+  "charts": [
+    {"title": "Velocity", "kind": "line", "y": ["velocity", "terminal_velocity"]},
+    {"title": "Distance", "kind": "area", "y": ["distance"]}
+  ]
+}

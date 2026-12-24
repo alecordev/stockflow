@@ -1,0 +1,38 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage*
+htmlcov/
+.ipynb_checkpoints/
+
+# Node
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+
+# Results and local data
+/runs/
+/data/
+*.db
+*.sqlite3*
+apps/backend/data/
+
+# Environment and tools
+.env
+.env.*
+!.env.example
+.playwright-mcp/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log

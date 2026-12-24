@@ -1,0 +1,45 @@
+# A minimal model, written in TOML.
+version = 1
+name = "savings"
+title = "Savings and inflation"
+description = "Compound interest on monthly deposits, and what the balance is worth after inflation."
+tags = ["finance", "beginner"]
+
+[time]
+start = 0
+stop = 30
+step = 0.08333333333333333
+unit = "year"
+
+[constants]
+initial_deposit = { value = 1000, unit = "dollar", range = [0, 100000, 500] }
+yearly_deposit = { value = 2400, unit = "dollar/year", range = [0, 50000, 100] }
+interest_rate = { value = 0.05, unit = "1/year", range = [0, 0.15, 0.005] }
+inflation_rate = { value = 0.025, unit = "1/year", range = [0, 0.15, 0.005] }
+
+[stocks.balance]
+initial = "initial_deposit"
+inflows = ["deposits", "interest"]
+unit = "dollar"
+
+[flows]
+deposits = { equation = "yearly_deposit", unit = "dollar/year" }
+interest = { equation = "interest_rate * balance", unit = "dollar/year" }
+
+[auxiliaries]
+real_balance = { equation = "balance * exp(-inflation_rate * (time - initial_time))", unit = "dollar", doc = "Balance in the money of the first year." }
+
+[scenarios.high_inflation]
+title = "High inflation"
+set = { inflation_rate = 0.07 }
+
+[[charts]]
+title = "Balance"
+kind = "line"
+y = ["balance", "real_balance"]
+
+[sensitivity.rates]
+runs = 300
+[sensitivity.rates.parameters]
+interest_rate = { distribution = "normal", mean = 0.05, sd = 0.015 }
+inflation_rate = { distribution = "normal", mean = 0.025, sd = 0.01 }

@@ -1,0 +1,63 @@
+[project]
+name = "stockflow-workspace"
+version = "0.1.0"
+description = "Stockflow: an open system-dynamics modelling platform"
+requires-python = ">=3.13"
+license = "Apache-2.0"
+dependencies = ["stockflow", "stockflow-api", "stockflow-jobs", "stockflow-worker"]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/engine", "packages/jobs", "apps/backend", "apps/worker", "apps/flower"]
+
+[tool.uv.sources]
+stockflow = { workspace = true }
+stockflow-api = { workspace = true }
+stockflow-jobs = { workspace = true }
+stockflow-worker = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "fakeredis[lua]>=2.40",
+    "flower>=2.1",
+    "httpx>=0.28",
+    "httpx2>=2.18.1",
+    "mypy>=2.0",
+    "pandas-stubs",
+    "psutil>=7",
+    "pytest>=9",
+    "pytest-cov>=7",
+    "pytest-xdist>=3.8",
+    "ruff>=0.17",
+    "types-PyYAML",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "RUF", "PT", "RET"]
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["stockflow", "stockflow_api", "stockflow_jobs", "stockflow_worker"]
+
+[tool.pytest.ini_options]
+testpaths = ["packages", "apps/backend", "apps/worker", "tests"]
+addopts = "-q --import-mode=importlib"
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["celery.*", "lark.*", "llvmlite.*", "networkx.*", "numba.*", "openpyxl.*", "plotly.*", "pyarrow.*", "scipy.*", "seaborn.*", "sympy.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["stockflow.kernels"]  # Numba finds the types itself
+disallow_untyped_defs = false
+disallow_untyped_decorators = false

@@ -1,0 +1,242 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/base.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Petrol inks on enamel, dyed water for quantities, one madder dye for the main action. */
+:root {
+  color-scheme: light;
+  --plane: #e4ebed;
+  --panel: #fbfdfd;
+  --sunken: #eff4f5;
+  --ink: #10252d;
+  --muted: #4a6069;
+  --line: #c6d3d7;
+  --line-strong: #7f959d;
+  --water: #0b6e99;
+  /* Same values as positive and negative in lib/chart-theme.ts. */
+  --positive: #257de0;
+  --negative: #ec4647;
+  --water-fill: #b3d9ea;
+  --dye: #b3265e;
+  --dye-hover: #961c4c;
+  --on-dye: #ffffff;
+  --good: #17692f;
+  --warn: #855100;
+  --bad: #b32121;
+  --bad-soft: #fbe9e8;
+  --warn-soft: #faf0da;
+}
+.dark {
+  color-scheme: dark;
+  --plane: #0c1c23;
+  --panel: #132831;
+  --sunken: #0f2129;
+  --ink: #e4eef0;
+  --muted: #9db3bb;
+  --line: #2a444f;
+  --line-strong: #67838e;
+  --water: #5bb8df;
+  --positive: #338ced;
+  --negative: #eb6263;
+  --water-fill: #1c5670;
+  --dye: #f27ba7;
+  --dye-hover: #f79bbd;
+  --on-dye: #2b0716;
+  --good: #6fce85;
+  --warn: #efb54b;
+  --bad: #ff9a94;
+  --bad-soft: #3a2027;
+  --warn-soft: #33301f;
+}
+
+@theme inline {
+  --color-plane: var(--plane);
+  --color-panel: var(--panel);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-water: var(--water);
+  --color-water-fill: var(--water-fill);
+  --color-dye: var(--dye);
+  --color-dye-hover: var(--dye-hover);
+  --color-on-dye: var(--on-dye);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-warn-soft: var(--warn-soft);
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-spline-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+  html {
+    background: var(--plane);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    min-height: 100dvh;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  /* Width is the voice of the type: wide for titles, narrow for diagram labels. */
+  h1,
+  h2,
+  h3 {
+    font-stretch: 112%;
+    text-wrap: balance;
+  }
+  h1 {
+    font-size: 1.625rem;
+    line-height: 1.2;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+  }
+  h2 {
+    font-size: 1.0625rem;
+    line-height: 1.35;
+    font-weight: 640;
+  }
+  h3 {
+    font-size: 0.9375rem;
+    font-weight: 620;
+  }
+  :focus-visible {
+    outline: 2px solid var(--dye);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  button:not(:disabled),
+  summary,
+  label:has(input:not(:disabled)),
+  select {
+    cursor: pointer;
+  }
+  dialog::backdrop {
+    background: rgb(6 20 26 / 0.55);
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@layer components {
+  .slider {
+    --fill: 50%;
+    appearance: none;
+    width: 100%;
+    height: 24px;
+    background: transparent;
+  }
+  .slider::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(to right, var(--water) var(--fill), var(--line) var(--fill));
+  }
+  .slider::-moz-range-track {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(to right, var(--water) var(--fill), var(--line) var(--fill));
+  }
+  .slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 14px;
+    height: 20px;
+    margin-top: -7px;
+    border-radius: 4px;
+    border: 2px solid var(--panel);
+    background: var(--ink);
+  }
+  .slider::-moz-range-thumb {
+    width: 10px;
+    height: 16px;
+    border-radius: 4px;
+    border: 2px solid var(--panel);
+    background: var(--ink);
+  }
+}
+
+/* Diagram ------------------------------------------------------------------ */
+.diagram .react-flow,
+.diagram .react-flow__background {
+  background: transparent;
+}
+.diagram .react-flow__attribution {
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+}
+.diagram .react-flow__attribution a {
+  color: inherit;
+}
+.diagram .react-flow__handle {
+  opacity: 0;
+  pointer-events: none;
+  top: 50%;
+  left: 50%;
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  min-height: 0;
+  transform: none;
+  border: 0;
+}
+.diagram .react-flow__node,
+.diagram .react-flow__edge {
+  transition: opacity 160ms;
+}
+.diagram .is-dimmed {
+  opacity: 0.18;
+}
+.diagram .is-quiet {
+  opacity: 0.6;
+}
+/* While a tool is active, the canvas waits for a place instead of being moved. */
+.diagram.is-placing .react-flow__pane {
+  cursor: crosshair;
+}
+.diagram .react-flow__node:focus-visible {
+  outline: 2px solid var(--dye);
+  outline-offset: 4px;
+}
+.diagram .react-flow__controls {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: none;
+}
+.diagram .react-flow__controls-button {
+  width: 32px;
+  height: 32px;
+  background: var(--panel);
+  color: var(--ink);
+  border: 0;
+}
+.diagram .react-flow__controls-button svg {
+  fill: currentColor;
+}
+.diagram .react-flow__controls-button:hover {
+  background: var(--sunken);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

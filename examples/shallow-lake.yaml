@@ -1,0 +1,35 @@
+version: 1
+name: shallow-lake
+title: Clear or turbid lake
+description: >-
+  Phosphorus from fields feeds algae. Above a certain amount the sediment releases phosphorus too, and the lake
+  stays turbid even if the inflow falls again. Shows tipping points: compute them for the inflow.
+tags: [ecology, tipping points]
+time: {start: 0, stop: 200, step: 0.25, save_step: 1, unit: year, method: rk4}
+constants:
+  phosphorus_inflow: {value: 0.05, unit: g/m2/year, range: [0, 0.4, 0.01], doc: Phosphorus from the surroundings.}
+  loss_rate: {value: 0.42, unit: 1/year, range: [0.2, 0.8, 0.01], doc: Share that leaves or is buried each year.}
+  release_maximum: {value: 1, unit: g/m2/year, doc: Greatest release from the sediment.}
+  half_level: {value: 1, unit: g/m2, doc: Phosphorus at which half of it is released.}
+  start: {value: 0.1, unit: g/m2, range: [0, 3, 0.05]}
+stocks:
+  phosphorus: {initial: start, inflows: [inflow, release], outflows: [loss], unit: g/m2}
+flows:
+  inflow: {equation: phosphorus_inflow, unit: g/m2/year}
+  release: {equation: release_maximum * phosphorus ** 8 / (half_level ** 8 + phosphorus ** 8), unit: g/m2/year}
+  loss: {equation: loss_rate * phosphorus, unit: g/m2/year}
+scenarios:
+  farming: {title: More farming, set: {phosphorus_inflow: 0.3}}
+  turbid_start: {title: Starts turbid, set: {start: 2.5}}
+charts:
+  - {title: Phosphorus in the water, y: [phosphorus]}
+  - {title: Sources and loss, y: [inflow, release, loss]}
+discovery:
+  turbid:
+    title: When does the lake turn turbid?
+    outcome: {variable: phosphorus, min: 1}
+    parameters: {phosphorus_inflow: {min: 0.05, max: 0.35}, loss_rate: {min: 0.3, max: 0.6}, start: {min: 0, max: 1.5}}
+    runs: 1000
+tests:
+  stays_clear: phosphorus < 0.5
+  no_way_back: {title: A turbid lake stays turbid, scenario: turbid_start, check: phosphorus > 1}

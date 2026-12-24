@@ -1,0 +1,88 @@
+version: 1
+name: predator-prey
+title: Predator-Prey
+description: Lotka-Volterra population cycles of hares and lynx.
+tags: [ecology, oscillation]
+time: {start: 0, stop: 24, step: 0.03125, save_step: 0.125, unit: season, method: rk4}
+
+constants:
+  prey_birth_fraction: {value: 1, unit: 1/season, range: [0.2, 2, 0.05]}
+  # Invented, like all numbers here.
+  predation: {value: 0.035, unit: 1/season, range: [0, 0.1, 0.001], doc: Share of encounters that end in a kill.}
+  predator_efficiency: 0.4
+  predator_death_fraction: {value: 0.7, unit: 1/season, range: [0.1, 2, 0.05]}
+
+stocks:
+  prey: {initial: 100, inflows: [prey_births], outflows: [prey_deaths], unit: animal}
+  predators: {initial: 15, inflows: [predator_births], outflows: [predator_deaths], unit: animal}
+
+flows:
+  prey_births: prey_birth_fraction * prey
+  prey_deaths: {equation: encounters * predators, unit: animal/season}
+  predator_births: predator_efficiency * prey_deaths
+  predator_deaths: predator_death_fraction * predators
+
+auxiliaries:
+  encounters: predation * prey
+
+data:
+  observed_prey: {unit: animal, doc: Synthetic counts, times: [0, 2, 4, 6, 8, 10, 12], values: [102, 118, 13, 6, 14, 62, 131]}
+
+scenarios:
+  fertile: {title: Fertile prey, set: {prey_birth_fraction: 1.5}}
+  careful: {title: Careful predators, set: {predation: 0.02}}
+
+charts:
+  - {title: Populations, kind: line, y: [prey, predators]}
+  - {title: Flows of prey, kind: area, y: [prey_births, prey_deaths]}
+  - {title: Cycle, kind: phase, x: prey, y: [predators]}
+
+sensitivity:
+  birth:
+    runs: 200
+    parameters:
+      prey_birth_fraction: {distribution: uniform, min: 0.5, max: 1.5}
+      predation: {distribution: uniform, min: 0.02, max: 0.05}
+    outputs: [prey, predators]
+  shares:
+    method: sobol
+    runs: 60
+    parameters:
+      prey_birth_fraction: {distribution: uniform, min: 0.5, max: 1.5}
+      predation: {distribution: uniform, min: 0.02, max: 0.05}
+      predator_death_fraction: {distribution: uniform, min: 0.5, max: 0.9}
+    outputs: [prey]
+
+optimization:
+  most_prey:
+    goal: maximize
+    variable: prey
+    reduce: mean
+    parameters: {predation: [0.01, 0.05]}
+    max_evaluations: 60
+
+calibration:
+  posterior:
+    observations: [{variable: prey, data: observed_prey}]
+    parameters:
+      prey_birth_fraction: {min: 0.5, max: 1.5}
+      predation: {min: 0.02, max: 0.06}
+    samples: 4000
+
+policies:
+  coexist:
+    objectives:
+      - {variable: prey, goal: maximize, reduce: mean}
+      - {variable: predators, goal: maximize, reduce: min}
+    parameters: {predation: [0.01, 0.05], predator_death_fraction: [0.3, 1.2]}
+  three_goals:
+    objectives:
+      - {variable: prey, goal: maximize, reduce: mean, label: Prey on average}
+      - {variable: predators, goal: maximize, reduce: min, label: Fewest predators}
+      - {variable: prey_deaths, goal: minimize, reduce: max, label: Highest losses}
+    parameters: {predation: [0.01, 0.05], prey_birth_fraction: [0.5, 1.5]}
+
+tests:
+  never_negative: prey >= 0
+  enough_prey: {title: Prey stay above 30, check: prey >= 30}
+  no_predators: {title: Prey grow without predation, set: {predation: 0}, check: prey >= 100}
