@@ -1,0 +1,36 @@
+# Pull requests for newer versions. The checks decide whether they fit.
+version: 2
+updates:
+  - package-ecosystem: github-actions # pinned to commits, because a tag can be moved
+    directory: /
+    schedule: {interval: monthly}
+    groups: {actions: {patterns: ["*"]}}
+
+  - package-ecosystem: uv
+    directory: /
+    schedule: {interval: weekly}
+    groups: {python: {patterns: ["*"], update-types: [minor, patch]}}
+
+  - package-ecosystem: npm
+    directory: /apps/frontend
+    schedule: {interval: weekly}
+    groups: {frontend: {patterns: ["*"], update-types: [minor, patch]}}
+    ignore: # see "Notes on versions" in apps/frontend/README.md
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: eslint
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: docker
+    directories: [/apps/backend, /apps/worker, /apps/flower, /apps/frontend]
+    schedule: {interval: monthly}
+    groups: {images: {patterns: ["*"]}}
+    ignore: # a new Python or Node also changes .python-version, the lock file and the checks
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule: {interval: monthly}

@@ -7,13 +7,13 @@ on:
 permissions: {contents: read}
 
 jobs:
-  python:
+  python: # with Node, which runs the JavaScript exports
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4 # the JavaScript export is tested with Node
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: {node-version: 22}
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with: {enable-cache: true}
       - run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends lmodern pandoc texlive-latex-recommended texlive-xetex
       - run: uv sync --locked
@@ -27,8 +27,8 @@ jobs:
     runs-on: ubuntu-latest
     defaults: {run: {working-directory: apps/frontend}}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: {node-version: 22, cache: npm, cache-dependency-path: apps/frontend/package-lock.json}
       - run: npm ci
       - run: npm run lint
@@ -39,7 +39,7 @@ jobs:
   stack: # images, Compose, a real Redis and Celery's processes on Linux
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: for f in docker-compose.yml apps/*/docker-compose.yml; do docker compose -f "$f" config --quiet; done
       - run: for s in backend worker flower; do docker build --check -f "apps/$s/Dockerfile" .; done && docker build --check apps/frontend
       - run: docker compose up --build --detach --wait --wait-timeout 300 --scale worker=2
@@ -55,10 +55,10 @@ jobs:
   exports: # programs written for other languages give the numbers of the engine
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with: {enable-cache: true}
-      - uses: julia-actions/setup-julia@v2
+      - uses: julia-actions/setup-julia@da908477b5db94c10ffce8cfea9f2b3b9d5db687 # v3.0.3
         with: {version: "1"}
       - run: sudo apt-get update && sudo apt-get install --yes octave r-base-core r-cran-desolve
       - run: julia -e 'using Pkg; Pkg.add("DifferentialEquations")'
