@@ -25,16 +25,18 @@ RUN useradd --system --uid 10001 --create-home stockflow \
     && install -d -o stockflow -g stockflow /data /cache
 COPY --from=build /app/.venv /app/.venv
 COPY LICENSE NOTICE THIRD_PARTY_NOTICES.md /app/
+# OpenBLAS would start a thread for each core in every process; runs have threads of their own.
 ENV PATH=/app/.venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     MPLCONFIGDIR=/tmp/matplotlib \
     NUMBA_CACHE_DIR=/cache/numba \
+    OPENBLAS_NUM_THREADS=1 \
     STOCKFLOW_DATA_DIR=/data
 USER stockflow
 WORKDIR /tmp
 # /cache keeps compiled time loops, so that only the first container of an image compiles them.
 VOLUME ["/data", "/cache"]
 # The worker answers through Redis, also while it is busy with a run.
-HEALTHCHECK --interval=30s --timeout=15s --start-period=30s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=15s --start-period=60s --retries=3 \
     CMD celery -b "$STOCKFLOW_REDIS_URL" inspect ping -t 5 -d "celery@$HOSTNAME" || exit 1
 CMD ["stockflow-worker"]

@@ -7,7 +7,7 @@
 | Everything | `docker compose up --build -d`, then http://localhost:3000 |
 | More simultaneous runs | `docker compose up -d --scale worker=3` |
 | Extra workers beside a running stack | `docker compose -f apps/worker/docker-compose.yml up --build -d` |
-| Flower beside a running stack | `docker compose -f apps/flower/docker-compose.yml up --build -d` |
+| Flower beside a running stack, whose own was stopped | `docker compose stop flower`, then `docker compose -f apps/flower/docker-compose.yml up --build -d` |
 | API alone, without a queue | `docker compose -f apps/backend/docker-compose.yml up --build` |
 | Frontend alone | `docker compose -f apps/frontend/docker-compose.yml up --build` |
 | Smaller API image, without PDF and Word reports | `WITH_DOCUMENTS=0 docker compose build backend` |

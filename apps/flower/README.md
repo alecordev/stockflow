@@ -5,7 +5,7 @@ of a task is the id of its run. There is no code of ours here, only a locked set
 
 ```sh
 docker compose up -d flower                                     # in the stack; http://localhost:5555
-docker compose -f apps/flower/docker-compose.yml up --build     # alone, next to a running stack
+docker compose -f apps/flower/docker-compose.yml up --build     # alone, next to a running stack without its own Flower
 CELERY_BROKER_URL=redis://localhost:6379/0 uv run celery flower # without Docker
 ```
 

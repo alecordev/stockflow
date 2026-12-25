@@ -48,6 +48,14 @@ docker compose up --build                                  # backend on the host
 BACKEND_URL=http://api.internal:8000 docker compose up     # backend elsewhere
 ```
 
+The first command suits Docker Desktop. On Linux without it, a container cannot reach a service that listens on
+`127.0.0.1` of the host, as the API does. If the API runs from its own Compose file, join its network:
+
+```bash
+BACKEND_URL=http://backend:8000 docker compose up --build -d
+docker network connect stockflow-backend_default stockflow-frontend-frontend-1
+```
+
 `GET /healthz` reports whether this service is alive. The backend has its own health endpoint.
 
 ## Notes on versions

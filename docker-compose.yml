@@ -89,7 +89,7 @@ services:
     <<: *hardened
     build: apps/frontend
     image: stockflow-frontend
-    tmpfs: ["/tmp:mode=1777,size=64m", "/app/.next/cache:uid=1000,gid=1000"]
+    tmpfs: ["/tmp:mode=1777,size=64m", "/app/.next/cache:uid=1000,gid=1000,size=64m"]
     ports: ["127.0.0.1:${FRONTEND_PORT:-3000}:3000"]
     environment:
       BACKEND_URL: http://backend:8000

@@ -1,5 +1,6 @@
 # The frontend alone: docker compose -f apps/frontend/docker-compose.yml up --build
-# BACKEND_URL must be reachable from inside the container.
+# BACKEND_URL must be reachable from inside the container. The default suits Docker Desktop; for Docker on Linux,
+# where a container cannot reach 127.0.0.1 of the host, see README.md.
 name: stockflow-frontend
 services:
   frontend:
@@ -11,7 +12,7 @@ services:
     extra_hosts: ["host.docker.internal:host-gateway"]
     init: true
     read_only: true
-    tmpfs: ["/tmp:mode=1777,size=64m", "/app/.next/cache:uid=1000,gid=1000"]
+    tmpfs: ["/tmp:mode=1777,size=64m", "/app/.next/cache:uid=1000,gid=1000,size=64m"]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     pids_limit: 512

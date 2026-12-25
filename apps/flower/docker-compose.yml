@@ -1,4 +1,5 @@
 # Flower alone: docker compose -f apps/flower/docker-compose.yml up --build
+# The stack has one already: stop that first, or choose another FLOWER_PORT.
 name: stockflow-flower
 services:
   flower:

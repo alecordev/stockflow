@@ -34,10 +34,12 @@ RUN useradd --system --uid 10001 --create-home stockflow \
 COPY --from=build /app/.venv /app/.venv
 COPY LICENSE NOTICE THIRD_PARTY_NOTICES.md /app/
 COPY examples /app/examples
+# OpenBLAS would start a thread for each core in every process; runs have threads of their own.
 ENV PATH=/app/.venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     MPLCONFIGDIR=/tmp/matplotlib \
     NUMBA_CACHE_DIR=/cache/numba \
+    OPENBLAS_NUM_THREADS=1 \
     TEXMFVAR=/tmp/texmf \
     XDG_CACHE_HOME=/tmp/cache \
     STOCKFLOW_HOST=0.0.0.0 \
@@ -48,6 +50,6 @@ WORKDIR /app
 # /cache keeps compiled time loops, so that only the first container of an image compiles them.
 VOLUME ["/data", "/cache"]
 EXPOSE 8000
-HEALTHCHECK --interval=15s --timeout=3s --start-period=20s --retries=3 \
+HEALTHCHECK --interval=15s --timeout=3s --start-period=60s --retries=3 \
     CMD ["python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=2)"]
 CMD ["stockflow-api"]
