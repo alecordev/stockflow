@@ -43,7 +43,7 @@ from Python, or in the browser.
 You need [uv](https://docs.astral.sh/uv/), which also installs Python 3.13 if it is missing.
 
 ```sh
-git clone <address of this repository> stockflow && cd stockflow
+git clone https://github.com/alecordev/stockflow.git && cd stockflow
 uv sync
 uv run stockflow run examples/epidemic.yaml     # data, charts and report in runs/epidemic
 ```
